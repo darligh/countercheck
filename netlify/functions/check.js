@@ -84,7 +84,7 @@ exports.handler = async (event) => {
     }
 
     const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
 
     // 1단계: 사서 역할 (실시간 웹 검색으로 반대 근거 + 실제 URL 수집)
     let webEvidenceText = "";
@@ -92,7 +92,7 @@ exports.handler = async (event) => {
     try {
       const searchRes = await fetch(endpoint, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
         body: JSON.stringify({
           tools: [{ google_search: {} }],
           contents: [
@@ -196,7 +196,7 @@ exports.handler = async (event) => {
 
     const summaryRes = await fetch(endpoint, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
       body: JSON.stringify({
         system_instruction: { parts: [{ text: systemPrompt }] },
         generationConfig: { responseMimeType: "application/json" },
@@ -214,11 +214,19 @@ exports.handler = async (event) => {
     });
 
     if (!summaryRes.ok) {
+      let apiError = "";
+      try {
+        const errJson = await summaryRes.json();
+        apiError = (errJson && errJson.error && errJson.error.message) ? errJson.error.message : "";
+      } catch (_) {}
       return {
         statusCode: 200,
         headers,
         body: JSON.stringify({
           mode: "local-api-fallback",
+          apiStatus: summaryRes.status,
+          apiError: apiError.slice(0, 300),
+          modelUsed: model,
           totalCount: cases.length,
           matchedCases,
           webSources,
