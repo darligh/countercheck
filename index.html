@@ -1410,7 +1410,7 @@
           if (footerEl) footerEl.textContent = "Gemini API 연동 중";
           renderAiReport(idea, data.matchedCases || [], data.aiSummary, data.totalCount || failureCases.length, "Gemini API");
         } else {
-          if (footerEl) footerEl.textContent = "Netlify DB 검색 모드 (API 키 미설정)";
+          if (footerEl) footerEl.textContent = "사례 검색 모드 (AI 분석을 사용할 수 없음)";
           renderReport(idea, data.matchedCases || findRelevantCases(idea, 4));
         }
       } catch (_) {
