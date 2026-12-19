@@ -1416,24 +1416,6 @@
           </p>
         </div>
 
-        ${
-          webSources.length > 0
-            ? `<div class="section">
-                <h2 class="section-title">실시간 웹 검색 출처 <span class="section-meta">${webSources.length}건 확인됨</span></h2>
-                ${webSources
-                  .map(
-                    (w, i) => `
-                  <div class="source-row">
-                    <div class="source-top">
-                      <span class="source-id mono">[W${i + 1}]</span>
-                      <a class="source-title source-ext" href="${escapeHtml(w.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(w.title)}</a>
-                    </div>
-                  </div>`
-                  )
-                  .join("")}
-              </div>`
-            : ""
-        }
         <div class="section">
           <h2 class="section-title">참고한 실패 사례 <span class="section-meta">인용 번호 1:1 연결 · 출처 유무 투명 표시</span></h2>
           ${buildSourcesHtml(matched)}
@@ -1539,6 +1521,24 @@
           <p class="finding-body" style="color:var(--ink);font-size:15px;">${escapeHtml(aiSummary.experiment || "확인 필요")}</p>
         </div>
 
+        ${
+          webSources.length > 0
+            ? `<div class="section">
+                <h2 class="section-title">실시간 웹 검색 출처 <span class="section-meta">${webSources.length}건 확인됨</span></h2>
+                ${webSources
+                  .map(
+                    (w, i) => `
+                  <div class="source-row">
+                    <div class="source-top">
+                      <span class="source-id mono">[W${i + 1}]</span>
+                      <a class="source-title source-ext" href="${escapeHtml(w.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(w.title)}</a>
+                    </div>
+                  </div>`
+                  )
+                  .join("")}
+              </div>`
+            : ""
+        }
         <div class="section">
           <h2 class="section-title">참고한 실패 사례 <span class="section-meta">인용 번호 1:1 연결 · 출처 유무 투명 표시</span></h2>
           ${buildSourcesHtml(matched)}
