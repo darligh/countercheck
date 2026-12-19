@@ -1,0 +1,7 @@
+{
+  "name": "countercheck",
+  "private": true,
+  "dependencies": {
+    "@google/genai": "3.12.0"
+  }
+}
