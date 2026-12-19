@@ -1,0 +1,1494 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CounterCheck — 반대 근거 기반 아이디어 검증</title>
+  <style>
+    :root {
+      --bg: #FAFAF8;
+      --surface: #FFFFFF;
+      --line: #E5E5E0;
+      --line-strong: #C9C9C2;
+      --ink: #171717;
+      --ink-secondary: #52524E;
+      --ink-muted: #787872;
+      --high: #9A3412;
+      --high-bg: #FEF4EE;
+      --med: #854D0E;
+      --low: #3F3F46;
+      --ok: #166534;
+      --focus: #171717;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Header */
+    header {
+      border-bottom: 1px solid var(--line);
+      background: var(--bg);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 58px;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .brand-name {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-meta {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      padding: 4px 0;
+      font-size: 14px;
+      color: var(--ink-muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+
+    .nav-btn:hover {
+      color: var(--ink);
+    }
+
+    .nav-btn.active {
+      color: var(--ink);
+      font-weight: 600;
+      border-bottom-color: var(--ink);
+    }
+
+    /* Main */
+    main {
+      padding: 48px 0 80px;
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    /* Hero / Search-first area */
+    .intro {
+      margin-bottom: 28px;
+    }
+
+    .intro h1 {
+      margin: 0 0 8px;
+      font-size: clamp(24px, 4vw, 30px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.3;
+    }
+
+    .intro p {
+      margin: 0;
+      font-size: 15px;
+      color: var(--ink-secondary);
+    }
+
+    /* Input form (single clean flat box) */
+    .search-form {
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      padding: 14px 16px 12px;
+      transition: border-color 0.15s ease;
+    }
+
+    .search-form:focus-within {
+      border-color: var(--focus);
+    }
+
+    .search-textarea {
+      width: 100%;
+      min-height: 76px;
+      border: none;
+      outline: none;
+      resize: vertical;
+      font-family: inherit;
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--ink);
+      background: transparent;
+    }
+
+    .search-textarea::placeholder {
+      color: #9A9A93;
+    }
+
+    .form-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+      flex-wrap: wrap;
+    }
+
+    .form-note {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .submit-btn {
+      background: var(--ink);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .submit-btn:hover {
+      background: #2E2E2B;
+    }
+
+    .submit-btn:disabled {
+      background: #A3A39E;
+      cursor: not-allowed;
+    }
+
+    /* Sample prompts (plain inline links, no chips/pills) */
+    .samples {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 6px 14px;
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .sample-link {
+      background: none;
+      border: none;
+      padding: 0;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--ink-secondary);
+      text-decoration: underline;
+      text-decoration-color: var(--line-strong);
+      text-underline-offset: 3px;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .sample-link:hover {
+      color: var(--ink);
+      text-decoration-color: var(--ink);
+    }
+
+    /* Error message */
+    .inline-error {
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--high);
+      display: none;
+    }
+
+    /* Pipeline status line */
+    .status-line {
+      margin-top: 32px;
+      padding: 12px 0;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      font-size: 13px;
+      color: var(--ink-secondary);
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .status-line.visible {
+      display: flex;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+    }
+
+    /* Report area: flat editorial layout, zero nested boxes */
+    .report {
+      margin-top: 32px;
+      display: none;
+    }
+
+    .report.visible {
+      display: block;
+    }
+
+    .report-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--ink);
+      flex-wrap: wrap;
+    }
+
+    .verdict-label {
+      font-size: 12px;
+      color: var(--ink-muted);
+      letter-spacing: 0.02em;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .verdict-value {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .verdict-value.hold {
+      color: var(--high);
+    }
+
+    .verdict-value.conditional {
+      color: var(--med);
+    }
+
+    .verdict-value.insufficient {
+      color: var(--ink-secondary);
+    }
+
+    .verdict-reason {
+      margin: 8px 0 0;
+      font-size: 14px;
+      color: var(--ink-secondary);
+    }
+
+    .copy-btn {
+      background: none;
+      border: 1px solid var(--line-strong);
+      border-radius: 5px;
+      padding: 6px 11px;
+      font-size: 12px;
+      color: var(--ink-secondary);
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .copy-btn:hover {
+      border-color: var(--ink);
+      color: var(--ink);
+    }
+
+    /* Consensus-style minimal Risk Meter */
+    .meter-block {
+      padding: 20px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .meter-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .meter-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .meter-summary {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .meter-bar {
+      display: flex;
+      height: 8px;
+      width: 100%;
+      background: #ECECE7;
+      border-radius: 2px;
+      overflow: hidden;
+      gap: 2px;
+    }
+
+    .meter-seg-high {
+      background: var(--high);
+      height: 100%;
+    }
+
+    .meter-seg-med {
+      background: #B45309;
+      height: 100%;
+    }
+
+    .meter-seg-low {
+      background: #71717A;
+      height: 100%;
+    }
+
+    .meter-legend {
+      display: flex;
+      gap: 18px;
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--ink-secondary);
+      flex-wrap: wrap;
+    }
+
+    .dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 1px;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+
+    /* Editorial sections separated only by thin lines */
+    .section {
+      padding: 24px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .section:last-of-type {
+      border-bottom: none;
+    }
+
+    .section-title {
+      margin: 0 0 14px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .section-meta {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--ink-muted);
+    }
+
+    .plain-list {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .plain-list li {
+      margin-bottom: 8px;
+      font-size: 15px;
+      color: var(--ink);
+    }
+
+    .plain-list li:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Findings rows (no boxes inside boxes) */
+    .finding-row {
+      padding: 14px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .finding-row:first-child {
+      border-top: none;
+      padding-top: 0;
+    }
+
+    .finding-row:last-child {
+      padding-bottom: 0;
+    }
+
+    .finding-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 4px;
+      flex-wrap: wrap;
+    }
+
+    .finding-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .severity {
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .severity.high {
+      color: var(--high);
+    }
+
+    .severity.med {
+      color: var(--med);
+    }
+
+    .severity.low {
+      color: var(--low);
+    }
+
+    .finding-body {
+      margin: 0;
+      font-size: 14px;
+      color: var(--ink-secondary);
+    }
+
+    /* Clickable inline citation */
+    .cite-link {
+      background: none;
+      border: none;
+      padding: 0 2px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      color: var(--ink);
+      text-decoration: underline;
+      text-decoration-color: var(--line-strong);
+      text-underline-offset: 2px;
+      cursor: pointer;
+    }
+
+    .cite-link:hover {
+      color: var(--high);
+      text-decoration-color: var(--high);
+    }
+
+    /* Highlighted single-line callout (no nested card) */
+    .focus-point {
+      border-left: 2px solid var(--high);
+      padding-left: 14px;
+      margin: 0;
+    }
+
+    .focus-point strong {
+      display: block;
+      font-size: 15px;
+      margin-bottom: 4px;
+    }
+
+    .focus-point p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--ink-secondary);
+    }
+
+    /* Sources table-like list (Consensus transparency) */
+    .source-row {
+      padding: 14px 10px;
+      margin: 0 -10px;
+      border-top: 1px solid var(--line);
+      transition: background-color 0.25s ease;
+    }
+
+    .source-row:first-child {
+      border-top: none;
+    }
+
+    .source-row.highlighted {
+      background: var(--high-bg);
+    }
+
+    .source-top {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 4px;
+      flex-wrap: wrap;
+    }
+
+    .source-id {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .source-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .source-score {
+      margin-left: auto;
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .source-summary {
+      margin: 0 0 4px;
+      font-size: 14px;
+      color: var(--ink-secondary);
+    }
+
+    .source-lesson {
+      margin: 0;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .honesty-note {
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    /* DB View */
+    .db-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--ink);
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .db-header h2 {
+      margin: 0 0 4px;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .db-header p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--ink-secondary);
+    }
+
+    .db-add-toggle {
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+      padding: 7px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .db-add-toggle:hover {
+      border-color: var(--ink);
+    }
+
+    .add-form {
+      display: none;
+      padding: 18px 0 22px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--line-strong);
+    }
+
+    .add-form.open {
+      display: block;
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      margin-bottom: 4px;
+    }
+
+    .field input,
+    .field textarea {
+      width: 100%;
+      border: 1px solid var(--line-strong);
+      border-radius: 5px;
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 14px;
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    .field input:focus,
+    .field textarea:focus {
+      outline: none;
+      border-color: var(--ink);
+    }
+
+    .field-full {
+      margin-bottom: 12px;
+    }
+
+    .db-tags {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--ink);
+      color: #FFFFFF;
+      padding: 9px 16px;
+      border-radius: 6px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 20px 0 36px;
+      font-size: 12px;
+      color: var(--ink-muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 600px) {
+      main {
+        padding: 32px 0 64px;
+      }
+
+      .brand-meta {
+        display: none;
+      }
+
+      .field-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .source-score {
+        margin-left: 0;
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container header-inner">
+      <a href="#view-verify" class="brand" id="brandLink">
+        <span class="brand-name">CounterCheck</span>
+        <span class="brand-meta" id="headerCount">색인 사례 8건</span>
+      </a>
+      <nav aria-label="주요 메뉴">
+        <button type="button" class="nav-btn active" data-view="verify">검증</button>
+        <button type="button" class="nav-btn" data-view="database">사례 DB</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 검증 뷰 -->
+    <section id="view-verify" class="view active" aria-label="아이디어 검증">
+      <div class="intro">
+        <h1>실행하기 전에, 틀릴 이유부터 검색합니다.</h1>
+        <p>입력한 계획과 관련된 실제 실패 사례를 먼저 찾은 뒤, 확인된 근거만으로 반대 논리와 사전 검증 실험을 정리합니다.</p>
+      </div>
+
+      <form class="search-form" id="checkForm">
+        <label for="ideaInput" class="sr-only" style="position:absolute;left:-9999px;">검증할 아이디어</label>
+        <textarea
+          id="ideaInput"
+          class="search-textarea"
+          placeholder="검증할 아이디어나 계획을 구체적으로 적어 주세요. 예: 중학생인 내가 프롬프트로 만든 검증 AI를 SNS에 홍보해 건당 3,000원에 팔려고 한다."
+        ></textarea>
+        <div class="form-footer">
+          <span class="form-note">칭찬·응원 없이 반대 근거와 치명도만 출력합니다.</span>
+          <button type="submit" class="submit-btn" id="submitBtn">근거 검색 및 검증</button>
+        </div>
+      </form>
+
+      <div class="samples">
+        <span>예시:</span>
+        <button type="button" class="sample-link" data-sample="중학생인 내가 프롬프트로 만든 CounterCheck AI를 SNS에 홍보해서 건당 3,000원에 리포트를 팔아보려고 한다.">CounterCheck 유료화</button>
+        <button type="button" class="sample-link" data-sample="무료 공개 API로 숏폼 대본 생성 웹사이트를 Netlify에 올려서 광고 수익을 얻으려고 한다.">AI 대본 웹 + 광고</button>
+        <button type="button" class="sample-link" data-sample="친구들이 좋다고 해서 비싼 장비를 사서 유튜브 게임 채널을 시작하려고 한다.">장비 구매 후 유튜브</button>
+      </div>
+
+      <p class="inline-error" id="errorMsg" role="alert"></p>
+
+      <div class="status-line" id="statusLine">
+        <span id="statusText"></span>
+        <span class="mono" id="statusMeta"></span>
+      </div>
+
+      <article class="report" id="reportArea" aria-live="polite"></article>
+    </section>
+
+    <!-- 사례 DB 뷰 -->
+    <section id="view-database" class="view" aria-label="실패 사례 데이터베이스">
+      <div class="db-header">
+        <div>
+          <h2>실패 사례 색인</h2>
+          <p id="dbSubtitle">검증 시 키워드 매칭에 사용되는 실제 실패·리스크 기준 문서입니다.</p>
+        </div>
+        <button type="button" class="db-add-toggle" id="toggleAddBtn">사례 추가</button>
+      </div>
+
+      <form class="add-form" id="addCaseForm">
+        <div class="field-grid">
+          <div class="field">
+            <label for="caseTitle">사례 제목</label>
+            <input type="text" id="caseTitle" placeholder="예: 초기 홍보 채널 부재" required />
+          </div>
+          <div class="field">
+            <label for="caseTags">검색 키워드 (쉼표로 구분)</label>
+            <input type="text" id="caseTags" placeholder="예: 홍보, sns, 유입, 마케팅, 방문자" required />
+          </div>
+        </div>
+        <div class="field field-full">
+          <label for="caseSummary">핵심 실패 패턴</label>
+          <textarea id="caseSummary" rows="2" placeholder="왜 실패하는지 한 문장으로 정리해 주세요." required></textarea>
+        </div>
+        <div class="field field-full">
+          <label for="caseLesson">교훈 및 확인 기준</label>
+          <textarea id="caseLesson" rows="2" placeholder="실행 전 확인해야 할 기준을 적어 주세요." required></textarea>
+        </div>
+        <button type="submit" class="submit-btn">현재 세션 DB에 추가</button>
+      </form>
+
+      <div id="dbList"></div>
+    </section>
+  </main>
+
+  <footer class="container">
+    <span>CounterCheck 시안 1 — 검색 기반 반대 근거 검증 프로토타입</span>
+    <span id="modeFooter">자동 연동 모드 (Netlify Function 우선 / 로컬 fallback)</span>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const initialCases = [
+      {
+        id: "F001",
+        title: "무료 대체재가 있는 단순 포장 서비스",
+        tags: ["유료", "ai", "프롬프트", "판매", "웹", "구독", "리포트", "3,000원", "대본", "생성"],
+        severity: "high",
+        summary: "무료 AI에 직접 물어봐도 비슷한 결과가 나오면, 포장만 바꾼 유료 서비스는 결제 전환이 거의 일어나지 않는다.",
+        lesson: "독자 데이터, 자동화, 또는 사람의 검토처럼 무료로 10초 만에 따라 할 수 없는 요소가 필요하다.",
+        precondition: "사용자가 무료 AI에 직접 입력하는 것보다 이 서비스를 쓰는 편이 결과나 시간 면에서 명확히 나아야 한다.",
+        test: "결제 없이 무료로 5명에게 결과를 제공한 뒤, 직접 AI에 물었을 때와 실제로 달랐던 점을 1줄씩 받아 본다."
+      },
+      {
+        id: "F002",
+        title: "지인 응원만 믿고 만든 수요 착각",
+        tags: ["친구", "주변", "지인", "좋다고", "응원", "출시", "아이디어", "학생", "중학생"],
+        severity: "med",
+        summary: "주변에서 '좋아 보인다'고 말해 준 것과 실제 시간·돈을 쓰는 것은 완전히 다르다.",
+        lesson: "실제 수요는 칭찬이 아니라 사전 신청 수, 재방문, 첫 거래 횟수로만 확인한다.",
+        precondition: "호감을 표한 사람이 실제 타깃 사용자와 일치하며, 대가를 지불할 의사가 있어야 한다.",
+        test: "지인 외의 사람 10명이 있는 곳에 설명 한 줄을 올려 실제 신청·클릭 비율을 확인한다."
+      },
+      {
+        id: "F003",
+        title: "미성년자 계정·결제·정산 마찰",
+        tags: ["결제", "계좌", "송금", "판매", "플랫폼", "수익", "광고", "유료", "중학생", "학생"],
+        severity: "med",
+        summary: "온라인 결제·광고 정산 과정에서 본인 인증이나 보호자 동의가 막혀 실행이 멈추는 경우가 많다.",
+        lesson: "수익화 전에 무료 테스트로 수요를 먼저 확인하고, 결제·광고 단계는 보호자 동의하에 설계한다.",
+        precondition: "계좌, 플랫폼 가입, 정산 과정이 보호자 동의와 이용약관 안에서 막힘 없이 작동해야 한다.",
+        test: "실제 결제 연동 전, 가입할 플랫폼의 연령 제한과 정산 조건을 먼저 문서로 확인한다."
+      },
+      {
+        id: "F004",
+        title: "초기 유입(홍보) 경로의 부재",
+        tags: ["홍보", "sns", "커뮤니티", "웹", "사이트", "방문자", "광고", "유튜브", "채널", "숏폼"],
+        severity: "high",
+        summary: "서비스를 올려도 첫 방문자 50~100명을 데려올 구체적 채널과 문구가 없으면 반응 데이터 자체가 쌓이지 않는다.",
+        lesson: "만들기 전에 '어디에 어떤 한 줄로 올릴지'를 먼저 정하고 반응을 테스트한다.",
+        precondition: "타깃 사용자가 실제로 모여 있는 채널에 반복 노출할 수 있는 경로가 있어야 한다.",
+        test: "웹사이트를 완성하기 전, SNS나 커뮤니티 1곳에 한 줄 소개만 올려 댓글·질문 수를 확인한다."
+      },
+      {
+        id: "F005",
+        title: "검증 전 선제적 비용·장비 지출",
+        tags: ["장비", "구매", "비싼", "돈", "유튜브", "게임", "시작", "투자", "결제"],
+        severity: "high",
+        summary: "꾸준히 실행할지 확인하기도 전에 장비나 유료 툴부터 사면, 흥미가 식었을 때 매몰 비용만 남는다.",
+        lesson: "현재 가진 기기와 무료 도구만으로 최소 10회 이상 반복 제작한 뒤 업그레이드를 결정한다.",
+        precondition: "초기 1~2개월 동안 주 2회 이상 꾸준히 결과물을 만들 수 있는 시간과 의지가 있어야 한다.",
+        test: "새 장비 구매를 미루고, 지금 가진 스마트폰·노트북만으로 결과물 3개를 먼저 완성해 올린다."
+      },
+      {
+        id: "F006",
+        title: "무료 API 한도 소진 및 남용 위험",
+        tags: ["api", "무료", "netlify", "웹", "사이트", "ai", "트래픽", "봇", "공개"],
+        severity: "med",
+        summary: "공개 링크에 요청 횟수 제한이 없으면 한 명이 버튼을 반복 클릭하거나 봇이 접근해 무료 한도가 즉시 소진된다.",
+        lesson: "초기에는 접속 비밀번호, 일일 요청 제한, 또는 지인 대상 비공개 테스트로 먼저 운영한다.",
+        precondition: "예상 방문자 증가 속도가 무료 API 일일 한도를 넘지 않거나 제한 장치가 작동해야 한다.",
+        test: "서버리스 함수에 최대 입력 길이 제한과 간단한 테스트용 접근 코드를 먼저 추가한다."
+      },
+      {
+        id: "F007",
+        title: "초기 소규모 광고 수익의 비효율",
+        tags: ["광고", "수익", "웹", "사이트", "방문자", "블로그", "유튜브", "조회수"],
+        severity: "med",
+        summary: "일일 방문자가 수천 명 미만인 단계에서는 광고 수익이 거의 발생하지 않아 운영 동기만 떨어진다.",
+        lesson: "초기 목표는 광고 수익이 아니라 재방문율과 실제 사용자의 반복 활용 여부여야 한다.",
+        precondition: "지속적으로 검색·공유되어 월 수만 회 이상의 안정적 트래픽이 발생해야 한다.",
+        test: "광고 삽입을 보류하고, 1주일 안에 같은 사용자가 2번 이상 다시 찾는 기능인지 먼저 확인한다."
+      },
+      {
+        id: "F008",
+        title: "신뢰도 부족과 익명성 장벽",
+        tags: ["판매", "리포트", "검증", "sns", "상담", "컨설팅", "분석", "추천", "중학생"],
+        severity: "low",
+        summary: "근거 출처나 이전 결과물 샘플이 없는 익명 서비스는 사용자가 시간을 들여 읽거나 돈을 내기 어렵다.",
+        lesson: "실제 분석 샘플 2~3개와 '어떤 기준으로 판정했는지'를 첫 화면에 투명하게 공개한다.",
+        precondition: "방문자가 5초 안에 결과물의 수준과 근거 출처를 확인할 수 있어야 한다.",
+        test: "로그인이나 결제 전에도 눌러 볼 수 있는 실제 검증 샘플 3개를 사이트 상단에 배치한다."
+      }
+    ];
+
+    let failureCases = initialCases.map((c) => ({ ...c }));
+    let lastReportText = "";
+
+    const navBtns = document.querySelectorAll(".nav-btn");
+    const views = document.querySelectorAll(".view");
+    const brandLink = document.getElementById("brandLink");
+    const headerCount = document.getElementById("headerCount");
+    const checkForm = document.getElementById("checkForm");
+    const ideaInput = document.getElementById("ideaInput");
+    const submitBtn = document.getElementById("submitBtn");
+    const errorMsg = document.getElementById("errorMsg");
+    const statusLine = document.getElementById("statusLine");
+    const statusText = document.getElementById("statusText");
+    const statusMeta = document.getElementById("statusMeta");
+    const reportArea = document.getElementById("reportArea");
+    const dbList = document.getElementById("dbList");
+    const dbSubtitle = document.getElementById("dbSubtitle");
+    const toggleAddBtn = document.getElementById("toggleAddBtn");
+    const addCaseForm = document.getElementById("addCaseForm");
+    const toast = document.getElementById("toast");
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2000);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function updateCounts() {
+      headerCount.textContent = `색인 사례 ${failureCases.length}건`;
+      dbSubtitle.textContent = `검증 시 키워드 매칭에 사용되는 실제 실패·리스크 기준 문서입니다. (현재 ${failureCases.length}건)`;
+    }
+
+    function switchView(viewName) {
+      navBtns.forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.view === viewName);
+      });
+      views.forEach((v) => {
+        v.classList.toggle("active", v.id === `view-${viewName}`);
+      });
+      if (viewName === "database") renderDatabase();
+    }
+
+    navBtns.forEach((btn) => {
+      btn.addEventListener("click", () => switchView(btn.dataset.view));
+    });
+
+    brandLink.addEventListener("click", (e) => {
+      e.preventDefault();
+      switchView("verify");
+    });
+
+    document.querySelectorAll(".sample-link").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        ideaInput.value = btn.dataset.sample;
+        runCheck(btn.dataset.sample);
+      });
+    });
+
+    function findRelevantCases(query, topK = 4) {
+      const lower = query.toLowerCase();
+      return failureCases
+        .map((item) => {
+          let score = 0;
+          const hits = [];
+          for (const tag of item.tags) {
+            if (lower.includes(tag.toLowerCase())) {
+              score += 2;
+              hits.push(tag);
+            }
+          }
+          const titleKey = item.title.replace(/\s+/g, "").slice(0, 4).toLowerCase();
+          if (titleKey && lower.replace(/\s+/g, "").includes(titleKey)) {
+            score += 1;
+          }
+          return { ...item, score, hits };
+        })
+        .filter((item) => item.score > 0)
+        .sort((a, b) => b.score - a.score)
+        .slice(0, topK);
+    }
+
+    function severityLabel(sev) {
+      if (sev === "high") return "치명도 높음";
+      if (sev === "med") return "치명도 중간";
+      return "치명도 낮음";
+    }
+
+    function renderReport(idea, matched) {
+      const highCount = matched.filter((m) => m.severity === "high").length;
+      const medCount = matched.filter((m) => m.severity === "med").length;
+      const lowCount = matched.filter((m) => m.severity === "low").length;
+      const total = matched.length;
+
+      let verdict = "근거 부족";
+      let verdictClass = "insufficient";
+      let verdictReason = "내부 사례 DB에서 직접 겹치는 실패 패턴을 찾지 못했습니다. 일반 추론으로 채우지 않았으므로, 사례 DB를 추가하거나 계획을 더 구체적으로 입력해 주세요.";
+
+      if (total > 0) {
+        if (highCount >= 2 || (highCount >= 1 && total >= 3)) {
+          verdict = "보류 권고";
+          verdictClass = "hold";
+          verdictReason = `일치한 사례 ${total}건 중 치명도 '높음'이 ${highCount}건 포함되었습니다. 비용이나 시간을 쓰기 전에 핵심 전제부터 수정해야 합니다.`;
+        } else {
+          verdict = "조건부 수정";
+          verdictClass = "conditional";
+          verdictReason = `치명적인 중단 요인보다는 사전 점검이 필요한 조건이 ${total}건 확인되었습니다. 아래 최소 실험으로 먼저 검증하세요.`;
+        }
+      }
+
+      const preconditions = matched.length > 0
+        ? matched.slice(0, 3).map((m) => ({ text: m.precondition, id: m.id }))
+        : [{ text: "확인 필요 — 입력된 문장이 추상적이거나 현재 사례 DB와 겹치는 키워드가 부족합니다.", id: null }];
+
+      const primary = matched[0] || null;
+      const pct = (n) => (total > 0 ? Math.round((n / total) * 100) : 0);
+
+      // Build plain-text copy version
+      lastReportText = [
+        `[CounterCheck 검증 리포트]`,
+        `검증 대상: ${idea}`,
+        `종합 판정: ${verdict} — ${verdictReason}`,
+        ``,
+        `1. 핵심 전제`,
+        ...preconditions.map((p) => `- ${p.text}${p.id ? ` [${p.id}]` : ""}`),
+        ``,
+        `2. 주요 반대 근거`,
+        ...(total > 0
+          ? matched.map((m) => `- [${m.id}] ${m.title} (${severityLabel(m.severity)}): ${m.summary}`)
+          : [`- 일치하는 내부 실패 사례 없음 (확인 필요)`]),
+        ``,
+        `3. 가장 먼저 무너질 지점`,
+        primary ? `- [${primary.id}] ${primary.title}: ${primary.lesson}` : `- 확인 필요`,
+        ``,
+        `4. 최소 비용 사전 검증`,
+        primary ? `- ${primary.test}` : `- 유사한 실패 사례 3건을 먼저 수집해 사례 DB에 추가한 뒤 재검증하세요.`
+      ].join("\n");
+
+      statusText.textContent = `사례 DB ${failureCases.length}건 검색 완료 · 관련 근거 ${total}건 연결`;
+      statusMeta.textContent = total > 0 ? matched.map((m) => `[${m.id}]`).join(" ") : "NO_MATCH";
+      statusLine.classList.add("visible");
+
+      const findingsHtml = total > 0
+        ? matched
+            .map(
+              (m) => `
+            <div class="finding-row">
+              <div class="finding-head">
+                <span class="finding-title">${escapeHtml(m.title)} <button type="button" class="cite-link" data-cite="${m.id}">[${m.id}]</button></span>
+                <span class="severity ${m.severity}">${severityLabel(m.severity)}</span>
+              </div>
+              <p class="finding-body">${escapeHtml(m.summary)} 교훈: ${escapeHtml(m.lesson)}</p>
+            </div>`
+            )
+            .join("")
+        : `<p class="finding-body">현재 DB에서 일치하는 실패 사례가 없습니다. 근거 없는 추측으로 반대 논리를 지어내지 않았습니다.</p>`;
+
+      const sourcesHtml = total > 0
+        ? matched
+            .map(
+              (m) => `
+            <div class="source-row" id="src-${m.id}">
+              <div class="source-top">
+                <span class="source-id">[${m.id}]</span>
+                <span class="source-title">${escapeHtml(m.title)}</span>
+                <span class="source-score">매칭 ${m.score}점 (${escapeHtml(m.hits.join(", "))})</span>
+              </div>
+              <p class="source-summary">${escapeHtml(m.summary)}</p>
+              <p class="source-lesson">기준: ${escapeHtml(m.lesson)}</p>
+            </div>`
+            )
+            .join("")
+        : `<p class="finding-body">연결된 출처 없음. 상단 '사례 DB' 탭에서 관련 키워드가 포함된 사례를 추가하면 즉시 반영됩니다.</p>`;
+
+      const meterHtml = total > 0
+        ? `
+        <div class="meter-block">
+          <div class="meter-header">
+            <span class="meter-title">위험도 분포</span>
+            <span class="meter-summary">검색된 근거 ${total}건 기준</span>
+          </div>
+          <div class="meter-bar" role="img" aria-label="높음 ${highCount}건, 중간 ${medCount}건, 낮음 ${lowCount}건">
+            ${highCount > 0 ? `<div class="meter-seg-high" style="width:${pct(highCount)}%"></div>` : ""}
+            ${medCount > 0 ? `<div class="meter-seg-med" style="width:${pct(medCount)}%"></div>` : ""}
+            ${lowCount > 0 ? `<div class="meter-seg-low" style="width:${pct(lowCount)}%"></div>` : ""}
+          </div>
+          <div class="meter-legend">
+            <span><span class="dot" style="background:var(--high)"></span>높음 ${highCount}건</span>
+            <span><span class="dot" style="background:#B45309"></span>중간 ${medCount}건</span>
+            <span><span class="dot" style="background:#71717A"></span>낮음 ${lowCount}건</span>
+          </div>
+        </div>`
+        : "";
+
+      reportArea.innerHTML = `
+        <div class="report-top">
+          <div>
+            <span class="verdict-label">종합 판정</span>
+            <div class="verdict-value ${verdictClass}">${verdict}</div>
+            <p class="verdict-reason">${escapeHtml(verdictReason)}</p>
+          </div>
+          <button type="button" class="copy-btn" id="copyReportBtn">리포트 복사</button>
+        </div>
+
+        ${meterHtml}
+
+        <div class="section">
+          <h2 class="section-title">1. 핵심 전제 <span class="section-meta">성공하려면 참이어야 하는 조건</span></h2>
+          <ol class="plain-list">
+            ${preconditions
+              .map(
+                (p) =>
+                  `<li>${escapeHtml(p.text)}${
+                    p.id ? ` <button type="button" class="cite-link" data-cite="${p.id}">[${p.id}]</button>` : ""
+                  }</li>`
+              )
+              .join("")}
+          </ol>
+        </div>
+
+        <div class="section">
+          <h2 class="section-title">2. 주요 반대 근거 <span class="section-meta">${total}건 확인됨</span></h2>
+          ${findingsHtml}
+        </div>
+
+        <div class="section">
+          <h2 class="section-title">3. 가장 먼저 무너질 지점</h2>
+          ${
+            primary
+              ? `<div class="focus-point">
+                  <strong>${escapeHtml(primary.title)} <button type="button" class="cite-link" data-cite="${primary.id}">[${primary.id}]</button></strong>
+                  <p>${escapeHtml(primary.summary)} ${escapeHtml(primary.lesson)}</p>
+                </div>`
+              : `<p class="finding-body">확인 필요 — 관련 실패 사례가 검색되지 않았습니다.</p>`
+          }
+        </div>
+
+        <div class="section">
+          <h2 class="section-title">4. 최소 비용 사전 검증 <span class="section-meta">1~3일 실험</span></h2>
+          <p class="finding-body" style="color:var(--ink);font-size:15px;">
+            ${escapeHtml(primary ? primary.test : "유사한 실패 사례 3건을 먼저 수집해 '사례 DB'에 추가한 뒤 다시 검증하세요.")}
+          </p>
+        </div>
+
+        <div class="section">
+          <h2 class="section-title">참고한 실패 사례 <span class="section-meta">클릭된 인용 번호와 1:1 연결</span></h2>
+          ${sourcesHtml}
+        </div>
+
+        <p class="honesty-note">
+          한계 안내: 이 미리보기는 내장된 키워드 매칭과 로컬 실패 사례 DB(${failureCases.length}건)만으로 작동합니다. Netlify 배포 시 서버리스 함수에서 Gemini API와 연결하면, 검색된 사례를 바탕으로 더 정교한 문장형 검증 리포트가 생성됩니다.
+        </p>
+      `;
+
+      reportArea.classList.add("visible");
+
+      // Bind copy button
+      document.getElementById("copyReportBtn").addEventListener("click", () => {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard
+            .writeText(lastReportText)
+            .then(() => showToast("리포트를 복사했습니다."))
+            .catch(() => fallbackCopy(lastReportText));
+        } else {
+          fallbackCopy(lastReportText);
+        }
+      });
+
+      // Bind citation click -> scroll & highlight source
+      reportArea.querySelectorAll(".cite-link").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.cite;
+          const target = document.getElementById(`src-${id}`);
+          if (!target) return;
+          reportArea.querySelectorAll(".source-row").forEach((el) => el.classList.remove("highlighted"));
+          target.classList.add("highlighted");
+          target.scrollIntoView({ behavior: "smooth", block: "center" });
+          setTimeout(() => target.classList.remove("highlighted"), 2600);
+        });
+      });
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("리포트를 복사했습니다.");
+      } catch (e) {
+        showToast("복사에 실패했습니다.");
+      }
+      document.body.removeChild(ta);
+    }
+
+    function renderAiReport(idea, matched, aiSummary, totalCount, modeLabel) {
+      const total = matched.length;
+      const highCount = (aiSummary.findings || []).filter((f) => f.severity === "high").length;
+      const medCount = (aiSummary.findings || []).filter((f) => f.severity === "med").length;
+      const lowCount = (aiSummary.findings || []).filter((f) => f.severity === "low").length;
+      const fTotal = Math.max(highCount + medCount + lowCount, 1);
+      const pct = (n) => Math.round((n / fTotal) * 100);
+
+      const vClass =
+        aiSummary.verdict === "보류 권고"
+          ? "hold"
+          : aiSummary.verdict === "조건부 수정"
+          ? "conditional"
+          : "insufficient";
+
+      statusText.textContent = `사례 DB ${totalCount}건 검색 완료 · 관련 근거 ${total}건 · ${modeLabel}`;
+      statusMeta.textContent = total > 0 ? matched.map((m) => `[${m.id}]`).join(" ") : "NO_MATCH";
+      statusLine.classList.add("visible");
+
+      lastReportText = [
+        `[CounterCheck 검증 리포트]`,
+        `검증 대상: ${idea}`,
+        `종합 판정: ${aiSummary.verdict} — ${aiSummary.verdictReason}`,
+        ``,
+        `1. 핵심 전제`,
+        ...(aiSummary.preconditions || []).map((p) => `- ${p}`),
+        ``,
+        `2. 주요 반대 근거`,
+        ...(aiSummary.findings || []).map((f) => `- [${f.id || "일반"}] ${f.title} (${severityLabel(f.severity)}): ${f.detail}`),
+        ``,
+        `3. 가장 먼저 무너질 지점`,
+        aiSummary.firstBreak ? `- ${aiSummary.firstBreak.title}: ${aiSummary.firstBreak.detail}` : `- 확인 필요`,
+        ``,
+        `4. 최소 비용 사전 검증`,
+        `- ${aiSummary.experiment || "확인 필요"}`
+      ].join("\n");
+
+      const findingsHtml = (aiSummary.findings || [])
+        .map(
+          (f) => `
+          <div class="finding-row">
+            <div class="finding-head">
+              <span class="finding-title">${escapeHtml(f.title)} ${f.id && matched.some((m) => m.id === f.id) ? `<button type="button" class="cite-link" data-cite="${escapeHtml(f.id)}">[${escapeHtml(f.id)}]</button>` : ""}</span>
+              <span class="severity ${escapeHtml(f.severity || "med")}">${severityLabel(f.severity)}</span>
+            </div>
+            <p class="finding-body">${escapeHtml(f.detail)}</p>
+          </div>`
+        )
+        .join("");
+
+      const sourcesHtml = total > 0
+        ? matched
+            .map(
+              (m) => `
+            <div class="source-row" id="src-${m.id}">
+              <div class="source-top">
+                <span class="source-id">[${m.id}]</span>
+                <span class="source-title">${escapeHtml(m.title)}</span>
+                <span class="source-score">매칭 ${m.score}점 (${escapeHtml((m.hits || []).join(", "))})</span>
+              </div>
+              <p class="source-summary">${escapeHtml(m.summary)}</p>
+              <p class="source-lesson">기준: ${escapeHtml(m.lesson)}</p>
+            </div>`
+            )
+            .join("")
+        : `<p class="finding-body">연결된 내부 사례 없음.</p>`;
+
+      reportArea.innerHTML = `
+        <div class="report-top">
+          <div>
+            <span class="verdict-label">종합 판정</span>
+            <div class="verdict-value ${vClass}">${escapeHtml(aiSummary.verdict)}</div>
+            <p class="verdict-reason">${escapeHtml(aiSummary.verdictReason)}</p>
+          </div>
+          <button type="button" class="copy-btn" id="copyReportBtn">리포트 복사</button>
+        </div>
+
+        <div class="meter-block">
+          <div class="meter-header">
+            <span class="meter-title">위험도 분포</span>
+            <span class="meter-summary">지적된 반대 근거 기준</span>
+          </div>
+          <div class="meter-bar">
+            ${highCount > 0 ? `<div class="meter-seg-high" style="width:${pct(highCount)}%"></div>` : ""}
+            ${medCount > 0 ? `<div class="meter-seg-med" style="width:${pct(medCount)}%"></div>` : ""}
+            ${lowCount > 0 ? `<div class="meter-seg-low" style="width:${pct(lowCount)}%"></div>` : ""}
+          </div>
+          <div class="meter-legend">
+            <span><span class="dot" style="background:var(--high)"></span>높음 ${highCount}건</span>
+            <span><span class="dot" style="background:#B45309"></span>중간 ${medCount}건</span>
+            <span><span class="dot" style="background:#71717A"></span>낮음 ${lowCount}건</span>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2 class="section-title">1. 핵심 전제</h2>
+          <ol class="plain-list">
+            ${(aiSummary.preconditions || []).map((p) => `<li>${escapeHtml(p)}</li>`).join("")}
+          </ol>
+        </div>
+
+        <div class="section">
+          <h2 class="section-title">2. 주요 반대 근거</h2>
+          ${findingsHtml || `<p class="finding-body">확인된 항목 없음.</p>`}
+        </div>
+
+        <div class="section">
+          <h2 class="section-title">3. 가장 먼저 무너질 지점</h2>
+          ${
+            aiSummary.firstBreak
+              ? `<div class="focus-point">
+                  <strong>${escapeHtml(aiSummary.firstBreak.title)}</strong>
+                  <p>${escapeHtml(aiSummary.firstBreak.detail)}</p>
+                </div>`
+              : `<p class="finding-body">확인 필요</p>`
+          }
+        </div>
+
+        <div class="section">
+          <h2 class="section-title">4. 최소 비용 사전 검증</h2>
+          <p class="finding-body" style="color:var(--ink);font-size:15px;">${escapeHtml(aiSummary.experiment || "확인 필요")}</p>
+        </div>
+
+        <div class="section">
+          <h2 class="section-title">참고한 실패 사례 <span class="section-meta">data/failures.json</span></h2>
+          ${sourcesHtml}
+        </div>
+      `;
+
+      reportArea.classList.add("visible");
+
+      document.getElementById("copyReportBtn").addEventListener("click", () => {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard
+            .writeText(lastReportText)
+            .then(() => showToast("리포트를 복사했습니다."))
+            .catch(() => fallbackCopy(lastReportText));
+        } else {
+          fallbackCopy(lastReportText);
+        }
+      });
+
+      reportArea.querySelectorAll(".cite-link").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = document.getElementById(`src-${btn.dataset.cite}`);
+          if (!target) return;
+          reportArea.querySelectorAll(".source-row").forEach((el) => el.classList.remove("highlighted"));
+          target.classList.add("highlighted");
+          target.scrollIntoView({ behavior: "smooth", block: "center" });
+          setTimeout(() => target.classList.remove("highlighted"), 2600);
+        });
+      });
+    }
+
+    async function runCheck(rawIdea) {
+      const idea = (rawIdea || "").trim();
+      if (idea.length < 5) {
+        errorMsg.textContent = "검증할 아이디어나 계획을 5자 이상 입력해 주세요.";
+        errorMsg.style.display = "block";
+        return;
+      }
+      errorMsg.style.display = "none";
+      submitBtn.disabled = true;
+      submitBtn.textContent = "검색 및 검증 중...";
+
+      const footerEl = document.getElementById("modeFooter");
+      try {
+        const res = await fetch("/.netlify/functions/check", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ idea })
+        });
+        if (!res.ok) throw new Error("Server fallback");
+        const data = await res.json();
+        if (data.aiSummary) {
+          if (footerEl) footerEl.textContent = "Gemini API 연동 중";
+          renderAiReport(idea, data.matchedCases || [], data.aiSummary, data.totalCount || failureCases.length, "Gemini API");
+        } else {
+          if (footerEl) footerEl.textContent = "Netlify DB 검색 모드 (API 키 미설정)";
+          renderReport(idea, data.matchedCases || findRelevantCases(idea, 4));
+        }
+      } catch (_) {
+        if (footerEl) footerEl.textContent = "로컬 fallback 모드";
+        const matched = findRelevantCases(idea, 4);
+        renderReport(idea, matched);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "근거 검색 및 검증";
+      }
+    }
+
+    checkForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      runCheck(ideaInput.value);
+    });
+
+    function renderDatabase() {
+      dbList.innerHTML = failureCases
+        .map(
+          (c) => `
+        <div class="source-row">
+          <div class="source-top">
+            <span class="source-id">[${c.id}]</span>
+            <span class="source-title">${escapeHtml(c.title)}</span>
+            <span class="source-score severity ${c.severity}">${severityLabel(c.severity)}</span>
+          </div>
+          <p class="source-summary">${escapeHtml(c.summary)}</p>
+          <p class="source-lesson">기준: ${escapeHtml(c.lesson)}</p>
+          <div class="db-tags">tags: ${escapeHtml(c.tags.join(", "))}</div>
+        </div>`
+        )
+        .join("");
+    }
+
+    toggleAddBtn.addEventListener("click", () => {
+      const isOpen = addCaseForm.classList.toggle("open");
+      toggleAddBtn.textContent = isOpen ? "닫기" : "사례 추가";
+    });
+
+    addCaseForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = document.getElementById("caseTitle").value.trim();
+      const rawTags = document.getElementById("caseTags").value;
+      const summary = document.getElementById("caseSummary").value.trim();
+      const lesson = document.getElementById("caseLesson").value.trim();
+      const tags = rawTags
+        .split(",")
+        .map((t) => t.trim())
+        .filter(Boolean);
+
+      if (!title || tags.length === 0 || !summary || !lesson) return;
+
+      const nextNum = String(failureCases.length + 1).padStart(3, "0");
+      failureCases.push({
+        id: `F${nextNum}`,
+        title,
+        tags,
+        severity: "med",
+        summary,
+        lesson,
+        precondition: lesson,
+        test: `실제 실행 전 '${title}' 위험이 발생하는지 3명 이상에게 먼저 확인합니다.`
+      });
+
+      addCaseForm.reset();
+      addCaseForm.classList.remove("open");
+      toggleAddBtn.textContent = "사례 추가";
+      updateCounts();
+      renderDatabase();
+      showToast(`사례 [F${nextNum}]가 추가되었습니다.`);
+    });
+
+    // Initial state: load clean report for the default example so screen is rich and immediately clear
+    updateCounts();
+    renderDatabase();
+    ideaInput.value = "중학생인 내가 프롬프트로 만든 CounterCheck AI를 SNS에 홍보해서 건당 3,000원에 리포트를 팔아보려고 한다.";
+    renderReport(ideaInput.value, findRelevantCases(ideaInput.value, 4));
+  </script>
+</body>
+</html>
