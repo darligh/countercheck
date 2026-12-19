@@ -22,9 +22,9 @@
     "lesson": "독자 데이터, 자동화된 워크플로, 사람의 검토처럼 무료로 10초 만에 따라 할 수 없는 요소가 하나 이상 있어야 한다.",
     "precondition": "무료 AI 직접 입력 대비 결과 품질 또는 소요 시간 면에서 뚜렷한 우위가 있어야 한다.",
     "test": "결제 없이 5명에게 무료로 제공하고, 직접 AI에 물었을 때와 실제로 달랐던 점을 1줄씩 받아 본다.",
-    "sourceTitle": "",
-    "sourceUrl": "",
-    "sourceYear": null
+    "sourceTitle": "Why Startups Fail: Top 9 Reasons — CB Insights",
+    "sourceUrl": "https://www.cbinsights.com/research/report/startup-failure-reasons-top/",
+    "sourceYear": 2026
   },
   {
     "id": "F002",
@@ -48,9 +48,9 @@
     "lesson": "실제 수요는 칭찬이나 좋아요가 아니라 사전 신청 수, 재방문, 첫 거래 횟수로만 판정한다.",
     "precondition": "응원한 사람이 실제 타깃 사용자와 일치하고, 대가를 지불할 의사가 있어야 한다.",
     "test": "지인이 없는 커뮤니티 1곳에 한 줄 설명만 올려 실제 클릭·신청 비율을 측정한다.",
-    "sourceTitle": "",
-    "sourceUrl": "",
-    "sourceYear": null
+    "sourceTitle": "Book review of The Mom Test — Thøger Kappel",
+    "sourceUrl": "https://www.thoughtfulcreationeer.com/post/the-mom-test",
+    "sourceYear": 2021
   },
   {
     "id": "F003",
@@ -102,8 +102,8 @@
     "lesson": "만들기 전에 '어디에 어떤 한 줄 문구로 노출할지'를 먼저 확정하고 반응을 본다.",
     "precondition": "타깃 사용자가 실제로 모여 있는 채널에 반복 노출할 수 있는 경로가 있어야 한다.",
     "test": "사이트 완성 전 SNS·커뮤니티 1곳에 요약 설명만 올려 댓글·질문 수를 확인한다.",
-    "sourceTitle": "",
-    "sourceUrl": "",
+    "sourceTitle": "Do Things that Don't Scale — Paul Graham",
+    "sourceUrl": "https://www.paulgraham.com/ds.html",
     "sourceYear": null
   },
   {
@@ -236,9 +236,9 @@
     "lesson": "핵심 가치 1가지만 작동하는 최소 버전(MVP)을 3일 안에 먼저 공개한다.",
     "precondition": "핵심 기능 1개만 있어도 사용자가 원하는 결과를 즉시 얻을 수 있어야 한다.",
     "test": "지금 만들 기능 목록에서 '없으면 아예 작동 안 하는 것' 1개만 남기고 나머지는 보류한다.",
-    "sourceTitle": "",
-    "sourceUrl": "",
-    "sourceYear": null
+    "sourceTitle": "Post-mortem on three side projects — Reddit r/SideProject",
+    "sourceUrl": "https://www.reddit.com/r/SideProject/comments/1w0zpyp/postmortem_on_three_side_projects_that_went/",
+    "sourceYear": 2026
   },
   {
     "id": "F010",
@@ -261,9 +261,9 @@
     "lesson": "'언제, 어떤 상황에 처한, 누구를 위한 도구'인지 한 문장으로 좁혀야 한다.",
     "precondition": "타깃 사용자가 설명을 보고 3초 안에 '내 이야기네'라고 느낄 수 있어야 한다.",
     "test": "대상 범위를 지금보다 10분의 1로 좁힌 문장을 지인 3명에게 보여 주고 이해되는지 확인한다.",
-    "sourceTitle": "",
-    "sourceUrl": "",
-    "sourceYear": null
+    "sourceTitle": "Why Startups Fail: Top 9 Reasons — CB Insights",
+    "sourceUrl": "https://www.cbinsights.com/research/report/startup-failure-reasons-top/",
+    "sourceYear": 2026
   },
   {
     "id": "F011",
@@ -313,9 +313,9 @@
     "lesson": "키는 반드시 환경 변수와 서버리스 함수 뒤에만 두고, 저장소는 필요 시 비공개로 설정한다.",
     "precondition": "외부 API 호출이 클라이언트 코드가 아니라 서버 측 함수에서만 실행되어야 한다.",
     "test": "배포된 사이트에서 개발자 도구(Source)를 열어 API 키 문자열이 검색되지 않는지 확인한다.",
-    "sourceTitle": "",
-    "sourceUrl": "",
-    "sourceYear": null
+    "sourceTitle": "GitHub found 39M secret leaks in 2024 — GitHub Blog",
+    "sourceUrl": "https://blog.github.com/security/application-security/next-evolution-github-advanced-security/",
+    "sourceYear": 2025
   },
   {
     "id": "F013",
