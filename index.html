@@ -1416,6 +1416,24 @@
           </p>
         </div>
 
+        ${
+          webSources.length > 0
+            ? `<div class="section">
+                <h2 class="section-title">실시간 웹 검색 출처 <span class="section-meta">${webSources.length}건 확인됨</span></h2>
+                ${webSources
+                  .map(
+                    (w, i) => `
+                  <div class="source-row">
+                    <div class="source-top">
+                      <span class="source-id mono">[W${i + 1}]</span>
+                      <a class="source-title source-ext" href="${escapeHtml(w.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(w.title)}</a>
+                    </div>
+                  </div>`
+                  )
+                  .join("")}
+              </div>`
+            : ""
+        }
         <div class="section">
           <h2 class="section-title">참고한 실패 사례 <span class="section-meta">인용 번호 1:1 연결 · 출처 유무 투명 표시</span></h2>
           ${buildSourcesHtml(matched)}
@@ -1426,7 +1444,7 @@
       bindReportActions();
     }
 
-    function renderAiReport(idea, matched, aiSummary, totalCount) {
+    function renderAiReport(idea, matched, aiSummary, totalCount, webSources = []) {
       const findings = aiSummary.findings || [];
       const highCount = findings.filter((f) => f.severity === "high").length;
       const medCount = findings.filter((f) => f.severity === "med").length;
@@ -1458,7 +1476,7 @@
         `- ${aiSummary.experiment || "확인 필요"}`
       ].join("\n");
 
-      statusText.textContent = `사례 DB ${totalCount}건 검색 완료 · 근거 ${matched.length}건 · Gemini API`;
+      statusText.textContent = `사례 DB ${totalCount}건 + 웹 출처 ${webSources.length}건 · Gemini API`;
       statusMeta.textContent = matched.length > 0 ? matched.map((m) => `[${m.id}]`).join(" ") : "NO_MATCH";
       statusLine.classList.add("visible");
 
@@ -1568,8 +1586,9 @@
         if (!res.ok) throw new Error("fallback");
         const data = await res.json();
         if (data.aiSummary) {
-          footerEl.textContent = "Gemini API 연동 중";
-          renderAiReport(idea, data.matchedCases || [], data.aiSummary, data.totalCount || failureCases.length);
+          const ws = data.webSources || [];
+          footerEl.textContent = ws.length > 0 ? "Gemini API + 실시간 웹 검색 연동 중" : "Gemini API 연동 중";
+          renderAiReport(idea, data.matchedCases || [], data.aiSummary, data.totalCount || failureCases.length, ws);
         } else {
           footerEl.textContent = "사례 검색 모드 (AI 응답 없음)";
           renderReport(idea, data.matchedCases || findRelevantCases(idea, 5), "사례 검색");
