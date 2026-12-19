@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CounterCheck — 반대 근거 기반 아이디어 검증</title>
+  <title>CounterCheck — 반대 근거 기반 사전 검증</title>
   <style>
     :root {
       --bg: #FAFAF8;
@@ -18,7 +18,6 @@
       --med: #854D0E;
       --low: #3F3F46;
       --ok: #166534;
-      --focus: #171717;
     }
 
     * {
@@ -35,13 +34,16 @@
       -webkit-font-smoothing: antialiased;
     }
 
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
     .container {
-      max-width: 780px;
+      max-width: 790px;
       margin: 0 auto;
       padding: 0 20px;
     }
 
-    /* Header */
     header {
       border-bottom: 1px solid var(--line);
       background: var(--bg);
@@ -103,9 +105,8 @@
       border-bottom-color: var(--ink);
     }
 
-    /* Main */
     main {
-      padding: 48px 0 80px;
+      padding: 44px 0 80px;
     }
 
     .view {
@@ -116,14 +117,13 @@
       display: block;
     }
 
-    /* Hero / Search-first area */
     .intro {
-      margin-bottom: 28px;
+      margin-bottom: 26px;
     }
 
     .intro h1 {
       margin: 0 0 8px;
-      font-size: clamp(24px, 4vw, 30px);
+      font-size: clamp(23px, 4vw, 29px);
       font-weight: 700;
       letter-spacing: -0.03em;
       line-height: 1.3;
@@ -135,7 +135,7 @@
       color: var(--ink-secondary);
     }
 
-    /* Input form (single clean flat box) */
+    /* Search box */
     .search-form {
       background: var(--surface);
       border: 1px solid var(--line-strong);
@@ -145,7 +145,7 @@
     }
 
     .search-form:focus-within {
-      border-color: var(--focus);
+      border-color: var(--ink);
     }
 
     .search-textarea {
@@ -202,7 +202,6 @@
       cursor: not-allowed;
     }
 
-    /* Sample prompts (plain inline links, no chips/pills) */
     .samples {
       display: flex;
       flex-wrap: wrap;
@@ -224,7 +223,6 @@
       text-decoration-color: var(--line-strong);
       text-underline-offset: 3px;
       cursor: pointer;
-      text-align: left;
     }
 
     .sample-link:hover {
@@ -232,18 +230,16 @@
       text-decoration-color: var(--ink);
     }
 
-    /* Error message */
     .inline-error {
-      margin-top: 12px;
+      margin-top: 10px;
       font-size: 13px;
       color: var(--high);
       display: none;
     }
 
-    /* Pipeline status line */
     .status-line {
-      margin-top: 32px;
-      padding: 12px 0;
+      margin-top: 28px;
+      padding: 11px 0;
       border-top: 1px solid var(--line);
       border-bottom: 1px solid var(--line);
       font-size: 13px;
@@ -259,14 +255,9 @@
       display: flex;
     }
 
-    .mono {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 12px;
-    }
-
-    /* Report area: flat editorial layout, zero nested boxes */
+    /* Report */
     .report {
-      margin-top: 32px;
+      margin-top: 28px;
       display: none;
     }
 
@@ -287,7 +278,6 @@
     .verdict-label {
       font-size: 12px;
       color: var(--ink-muted);
-      letter-spacing: 0.02em;
       display: block;
       margin-bottom: 4px;
     }
@@ -298,21 +288,13 @@
       letter-spacing: -0.02em;
     }
 
-    .verdict-value.hold {
-      color: var(--high);
-    }
-
-    .verdict-value.conditional {
-      color: var(--med);
-    }
-
-    .verdict-value.insufficient {
-      color: var(--ink-secondary);
-    }
+    .verdict-value.hold { color: var(--high); }
+    .verdict-value.conditional { color: var(--med); }
+    .verdict-value.insufficient { color: var(--ink-secondary); }
 
     .verdict-reason {
       margin: 8px 0 0;
-      font-size: 14px;
+      font-size: 14.5px;
       color: var(--ink-secondary);
     }
 
@@ -333,7 +315,7 @@
       color: var(--ink);
     }
 
-    /* Consensus-style minimal Risk Meter */
+    /* Consensus Meter */
     .meter-block {
       padding: 20px 0;
       border-bottom: 1px solid var(--line);
@@ -349,7 +331,7 @@
     }
 
     .meter-title {
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 600;
       color: var(--ink);
     }
@@ -369,20 +351,9 @@
       gap: 2px;
     }
 
-    .meter-seg-high {
-      background: var(--high);
-      height: 100%;
-    }
-
-    .meter-seg-med {
-      background: #B45309;
-      height: 100%;
-    }
-
-    .meter-seg-low {
-      background: #71717A;
-      height: 100%;
-    }
+    .meter-seg-high { background: var(--high); height: 100%; }
+    .meter-seg-med { background: #B45309; height: 100%; }
+    .meter-seg-low { background: #71717A; height: 100%; }
 
     .meter-legend {
       display: flex;
@@ -402,7 +373,44 @@
       vertical-align: middle;
     }
 
-    /* Editorial sections separated only by thin lines */
+    /* 3-Axis Breakdown (Consensus Copilot-style decomposition) */
+    .axes-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .axis-col {
+      padding: 16px 16px 16px 0;
+    }
+
+    .axis-col + .axis-col {
+      border-left: 1px solid var(--line);
+      padding-left: 16px;
+    }
+
+    .axis-name {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-bottom: 3px;
+    }
+
+    .axis-status {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .axis-status.high { color: var(--high); }
+    .axis-status.med { color: var(--med); }
+    .axis-status.none { color: var(--ink-secondary); }
+
+    .axis-detail {
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+    }
+
+    /* Sections */
     .section {
       padding: 24px 0;
       border-bottom: 1px solid var(--line);
@@ -438,14 +446,8 @@
     .plain-list li {
       margin-bottom: 8px;
       font-size: 15px;
-      color: var(--ink);
     }
 
-    .plain-list li:last-child {
-      margin-bottom: 0;
-    }
-
-    /* Findings rows (no boxes inside boxes) */
     .finding-row {
       padding: 14px 0;
       border-top: 1px solid var(--line);
@@ -454,10 +456,6 @@
     .finding-row:first-child {
       border-top: none;
       padding-top: 0;
-    }
-
-    .finding-row:last-child {
-      padding-bottom: 0;
     }
 
     .finding-head {
@@ -472,7 +470,12 @@
     .finding-title {
       font-size: 15px;
       font-weight: 600;
-      color: var(--ink);
+    }
+
+    .snapshot-line {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
     }
 
     .severity {
@@ -481,17 +484,9 @@
       white-space: nowrap;
     }
 
-    .severity.high {
-      color: var(--high);
-    }
-
-    .severity.med {
-      color: var(--med);
-    }
-
-    .severity.low {
-      color: var(--low);
-    }
+    .severity.high { color: var(--high); }
+    .severity.med { color: var(--med); }
+    .severity.low { color: var(--low); }
 
     .finding-body {
       margin: 0;
@@ -499,7 +494,6 @@
       color: var(--ink-secondary);
     }
 
-    /* Clickable inline citation */
     .cite-link {
       background: none;
       border: none;
@@ -518,11 +512,9 @@
       text-decoration-color: var(--high);
     }
 
-    /* Highlighted single-line callout (no nested card) */
     .focus-point {
       border-left: 2px solid var(--high);
       padding-left: 14px;
-      margin: 0;
     }
 
     .focus-point strong {
@@ -537,7 +529,7 @@
       color: var(--ink-secondary);
     }
 
-    /* Sources table-like list (Consensus transparency) */
+    /* Source list (Study Snapshot format) */
     .source-row {
       padding: 14px 10px;
       margin: 0 -10px;
@@ -557,12 +549,11 @@
       display: flex;
       align-items: baseline;
       gap: 10px;
-      margin-bottom: 4px;
+      margin-bottom: 3px;
       flex-wrap: wrap;
     }
 
     .source-id {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 12px;
       font-weight: 700;
       color: var(--ink);
@@ -578,7 +569,12 @@
       margin-left: auto;
       font-size: 12px;
       color: var(--ink-muted);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .source-snapshot {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      margin-bottom: 5px;
     }
 
     .source-summary {
@@ -593,6 +589,13 @@
       color: var(--ink-muted);
     }
 
+    .source-ext {
+      color: var(--ink);
+      text-decoration: underline;
+      text-underline-color: var(--line-strong);
+      text-underline-offset: 2px;
+    }
+
     .honesty-note {
       margin-top: 24px;
       padding-top: 16px;
@@ -601,7 +604,7 @@
       color: var(--ink-muted);
     }
 
-    /* DB View */
+    /* DB view */
     .db-header {
       display: flex;
       align-items: flex-end;
@@ -609,7 +612,7 @@
       gap: 16px;
       padding-bottom: 18px;
       border-bottom: 1px solid var(--ink);
-      margin-bottom: 20px;
+      margin-bottom: 14px;
       flex-wrap: wrap;
     }
 
@@ -617,13 +620,39 @@
       margin: 0 0 4px;
       font-size: 22px;
       font-weight: 700;
-      letter-spacing: -0.02em;
     }
 
     .db-header p {
       margin: 0;
       font-size: 14px;
       color: var(--ink-secondary);
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--line);
+      overflow-x: auto;
+    }
+
+    .filter-btn {
+      background: none;
+      border: none;
+      padding: 6px 0 9px;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--ink-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+    }
+
+    .filter-btn.active {
+      color: var(--ink);
+      font-weight: 600;
+      border-bottom-color: var(--ink);
     }
 
     .db-add-toggle {
@@ -636,10 +665,6 @@
       color: var(--ink);
       font-family: inherit;
       cursor: pointer;
-    }
-
-    .db-add-toggle:hover {
-      border-color: var(--ink);
     }
 
     .add-form {
@@ -669,7 +694,8 @@
     }
 
     .field input,
-    .field textarea {
+    .field textarea,
+    .field select {
       width: 100%;
       border: 1px solid var(--line-strong);
       border-radius: 5px;
@@ -680,21 +706,8 @@
       color: var(--ink);
     }
 
-    .field input:focus,
-    .field textarea:focus {
-      outline: none;
-      border-color: var(--ink);
-    }
-
     .field-full {
       margin-bottom: 12px;
-    }
-
-    .db-tags {
-      font-size: 12px;
-      color: var(--ink-muted);
-      margin-top: 6px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
 
     .toast {
@@ -716,7 +729,6 @@
       opacity: 1;
     }
 
-    /* Footer */
     footer {
       border-top: 1px solid var(--line);
       padding: 20px 0 36px;
@@ -728,23 +740,17 @@
       flex-wrap: wrap;
     }
 
-    @media (max-width: 600px) {
-      main {
-        padding: 32px 0 64px;
+    @media (max-width: 620px) {
+      main { padding: 30px 0 60px; }
+      .brand-meta { display: none; }
+      .axes-row { grid-template-columns: 1fr; }
+      .axis-col + .axis-col {
+        border-left: none;
+        border-top: 1px solid var(--line);
+        padding-left: 0;
       }
-
-      .brand-meta {
-        display: none;
-      }
-
-      .field-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .source-score {
-        margin-left: 0;
-        width: 100%;
-      }
+      .field-grid { grid-template-columns: 1fr; }
+      .source-score { margin-left: 0; width: 100%; }
     }
   </style>
 </head>
@@ -753,7 +759,7 @@
     <div class="container header-inner">
       <a href="#view-verify" class="brand" id="brandLink">
         <span class="brand-name">CounterCheck</span>
-        <span class="brand-meta" id="headerCount">색인 사례 8건</span>
+        <span class="brand-meta" id="headerCount">색인 사례 15건</span>
       </a>
       <nav aria-label="주요 메뉴">
         <button type="button" class="nav-btn active" data-view="verify">검증</button>
@@ -763,31 +769,30 @@
   </header>
 
   <main class="container">
-    <!-- 검증 뷰 -->
     <section id="view-verify" class="view active" aria-label="아이디어 검증">
       <div class="intro">
         <h1>실행하기 전에, 틀릴 이유부터 검색합니다.</h1>
-        <p>입력한 계획과 관련된 실제 실패 사례를 먼저 찾은 뒤, 확인된 근거만으로 반대 논리와 사전 검증 실험을 정리합니다.</p>
+        <p>계획을 입력하면 관련 실패 사례를 먼저 색인 검색하고, 수요·기술·수익 3개 축으로 반대 근거를 정리합니다.</p>
       </div>
 
       <form class="search-form" id="checkForm">
-        <label for="ideaInput" class="sr-only" style="position:absolute;left:-9999px;">검증할 아이디어</label>
+        <label for="ideaInput" style="position:absolute;left:-9999px;">검증할 계획</label>
         <textarea
           id="ideaInput"
           class="search-textarea"
-          placeholder="검증할 아이디어나 계획을 구체적으로 적어 주세요. 예: 중학생인 내가 프롬프트로 만든 검증 AI를 SNS에 홍보해 건당 3,000원에 팔려고 한다."
+          placeholder="검증할 프로젝트나 실행 계획을 적어 주세요. 예: 무료 AI API 기반 요약 웹 서비스를 만들어 월 구독으로 판매하려고 한다."
         ></textarea>
         <div class="form-footer">
-          <span class="form-note">칭찬·응원 없이 반대 근거와 치명도만 출력합니다.</span>
+          <span class="form-note">칭찬·응원 없이 반대 근거, 출처 상태, 사전 검증 실험만 출력합니다.</span>
           <button type="submit" class="submit-btn" id="submitBtn">근거 검색 및 검증</button>
         </div>
       </form>
 
       <div class="samples">
         <span>예시:</span>
-        <button type="button" class="sample-link" data-sample="중학생인 내가 프롬프트로 만든 CounterCheck AI를 SNS에 홍보해서 건당 3,000원에 리포트를 팔아보려고 한다.">CounterCheck 유료화</button>
-        <button type="button" class="sample-link" data-sample="무료 공개 API로 숏폼 대본 생성 웹사이트를 Netlify에 올려서 광고 수익을 얻으려고 한다.">AI 대본 웹 + 광고</button>
-        <button type="button" class="sample-link" data-sample="친구들이 좋다고 해서 비싼 장비를 사서 유튜브 게임 채널을 시작하려고 한다.">장비 구매 후 유튜브</button>
+        <button type="button" class="sample-link" data-sample="프롬프트로 만든 AI 분석 리포트 서비스를 SNS에 홍보해서 건당 3,000원에 판매하려고 한다.">AI 리포트 유료화</button>
+        <button type="button" class="sample-link" data-sample="무료 API 기반 웹 도구를 공개해서 광고 수익으로 운영하려고 한다.">무료 API 웹 + 광고</button>
+        <button type="button" class="sample-link" data-sample="로그인과 결제 기능까지 다 완성한 뒤에 첫 사용자에게 공개하려고 한다.">완성 후 출시 계획</button>
       </div>
 
       <p class="inline-error" id="errorMsg" role="alert"></p>
@@ -800,34 +805,62 @@
       <article class="report" id="reportArea" aria-live="polite"></article>
     </section>
 
-    <!-- 사례 DB 뷰 -->
-    <section id="view-database" class="view" aria-label="실패 사례 데이터베이스">
+    <section id="view-database" class="view" aria-label="실패 사례 색인">
       <div class="db-header">
         <div>
           <h2>실패 사례 색인</h2>
-          <p id="dbSubtitle">검증 시 키워드 매칭에 사용되는 실제 실패·리스크 기준 문서입니다.</p>
+          <p id="dbSubtitle">원문 링크가 있는 사례는 '외부 출처', 없는 사례는 '내부 기준'으로 구분해 표시합니다.</p>
         </div>
         <button type="button" class="db-add-toggle" id="toggleAddBtn">사례 추가</button>
+      </div>
+
+      <div class="filter-row" id="axisFilters" role="group" aria-label="분류 필터">
+        <button type="button" class="filter-btn active" data-cat="전체">전체</button>
+        <button type="button" class="filter-btn" data-cat="수요·시장">수요·시장</button>
+        <button type="button" class="filter-btn" data-cat="제품·기술">제품·기술</button>
+        <button type="button" class="filter-btn" data-cat="수익·운영">수익·운영</button>
       </div>
 
       <form class="add-form" id="addCaseForm">
         <div class="field-grid">
           <div class="field">
             <label for="caseTitle">사례 제목</label>
-            <input type="text" id="caseTitle" placeholder="예: 초기 홍보 채널 부재" required />
+            <input type="text" id="caseTitle" placeholder="예: 재방문 이유 부재" required />
           </div>
           <div class="field">
-            <label for="caseTags">검색 키워드 (쉼표로 구분)</label>
-            <input type="text" id="caseTags" placeholder="예: 홍보, sns, 유입, 마케팅, 방문자" required />
+            <label for="caseCategory">검증 축 (분류)</label>
+            <select id="caseCategory">
+              <option value="수요·시장">수요·시장</option>
+              <option value="제품·기술">제품·기술</option>
+              <option value="수익·운영">수익·운영</option>
+            </select>
           </div>
+        </div>
+        <div class="field-grid">
+          <div class="field">
+            <label for="caseSeverity">치명도</label>
+            <select id="caseSeverity">
+              <option value="high">높음</option>
+              <option value="med" selected>중간</option>
+              <option value="low">낮음</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="caseTags">검색 키워드 (쉼표 구분)</label>
+            <input type="text" id="caseTags" placeholder="예: 재방문, 리텐션, 일회성" required />
+          </div>
+        </div>
+        <div class="field field-full">
+          <label for="caseUrl">원문 출처 URL (선택)</label>
+          <input type="url" id="caseUrl" placeholder="https:// (비워 두면 '내부 기준'으로 표시)" />
         </div>
         <div class="field field-full">
           <label for="caseSummary">핵심 실패 패턴</label>
-          <textarea id="caseSummary" rows="2" placeholder="왜 실패하는지 한 문장으로 정리해 주세요." required></textarea>
+          <textarea id="caseSummary" rows="2" required></textarea>
         </div>
         <div class="field field-full">
           <label for="caseLesson">교훈 및 확인 기준</label>
-          <textarea id="caseLesson" rows="2" placeholder="실행 전 확인해야 할 기준을 적어 주세요." required></textarea>
+          <textarea id="caseLesson" rows="2" required></textarea>
         </div>
         <button type="submit" class="submit-btn">현재 세션 DB에 추가</button>
       </form>
@@ -837,97 +870,213 @@
   </main>
 
   <footer class="container">
-    <span>CounterCheck 시안 1 — 검색 기반 반대 근거 검증 프로토타입</span>
-    <span id="modeFooter">자동 연동 모드 (Netlify Function 우선 / 로컬 fallback)</span>
+    <span>CounterCheck — 근거 선검색 기반 반대 논리 검증 도구</span>
+    <span id="modeFooter">로컬 색인 모드 (Netlify 배포 시 Gemini API 자동 연동)</span>
   </footer>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="toast" id="toast" role="status"></div>
 
   <script>
     const initialCases = [
       {
         id: "F001",
-        title: "무료 대체재가 있는 단순 포장 서비스",
-        tags: ["유료", "ai", "프롬프트", "판매", "웹", "구독", "리포트", "3,000원", "대본", "생성"],
+        axis: "수요·시장",
+        title: "무료 대체재가 있는 단순 AI 포장",
         severity: "high",
-        summary: "무료 AI에 직접 물어봐도 비슷한 결과가 나오면, 포장만 바꾼 유료 서비스는 결제 전환이 거의 일어나지 않는다.",
-        lesson: "독자 데이터, 자동화, 또는 사람의 검토처럼 무료로 10초 만에 따라 할 수 없는 요소가 필요하다.",
-        precondition: "사용자가 무료 AI에 직접 입력하는 것보다 이 서비스를 쓰는 편이 결과나 시간 면에서 명확히 나아야 한다.",
-        test: "결제 없이 무료로 5명에게 결과를 제공한 뒤, 직접 AI에 물었을 때와 실제로 달랐던 점을 1줄씩 받아 본다."
+        tags: ["유료", "ai", "프롬프트", "래핑", "판매", "구독", "리포트", "대본", "생성", "요약", "3,000원"],
+        summary: "무료 AI에 직접 질문해도 비슷한 결과가 나오면, 화면과 프롬프트만 감싼 유료 서비스는 결제 전환이 거의 일어나지 않는다.",
+        lesson: "독자 데이터, 자동화, 사람의 검토처럼 무료로 10초 만에 따라 할 수 없는 요소가 필요하다.",
+        precondition: "무료 AI 직접 입력 대비 결과 품질 또는 시간 면에서 뚜렷한 우위가 있어야 한다.",
+        test: "결제 없이 5명에게 무료로 제공하고, 직접 AI에 물었을 때와 달랐던 점 1줄을 받아 본다.",
+        sourceUrl: "",
+        sourceYear: null
       },
       {
         id: "F002",
-        title: "지인 응원만 믿고 만든 수요 착각",
-        tags: ["친구", "주변", "지인", "좋다고", "응원", "출시", "아이디어", "학생", "중학생"],
+        axis: "수요·시장",
+        title: "지인 응원 기반 수요 착각",
         severity: "med",
-        summary: "주변에서 '좋아 보인다'고 말해 준 것과 실제 시간·돈을 쓰는 것은 완전히 다르다.",
-        lesson: "실제 수요는 칭찬이 아니라 사전 신청 수, 재방문, 첫 거래 횟수로만 확인한다.",
-        precondition: "호감을 표한 사람이 실제 타깃 사용자와 일치하며, 대가를 지불할 의사가 있어야 한다.",
-        test: "지인 외의 사람 10명이 있는 곳에 설명 한 줄을 올려 실제 신청·클릭 비율을 확인한다."
+        tags: ["친구", "주변", "지인", "좋다고", "응원", "칭찬", "출시", "아이디어", "반응"],
+        summary: "주변 사람의 호의적인 말과 실제 시간·돈을 쓰는 행동은 전혀 다르다.",
+        lesson: "실제 수요는 칭찬이 아니라 사전 신청 수, 재방문, 첫 거래 횟수로만 판정한다.",
+        precondition: "호감을 보인 사람이 실제 타깃 사용자와 일치하며 비용을 지불할 의사가 있어야 한다.",
+        test: "지인이 없는 채널 1곳에 한 줄 설명만 올려 실제 클릭·신청 비율을 측정한다.",
+        sourceUrl: "",
+        sourceYear: null
       },
       {
         id: "F003",
-        title: "미성년자 계정·결제·정산 마찰",
-        tags: ["결제", "계좌", "송금", "판매", "플랫폼", "수익", "광고", "유료", "중학생", "학생"],
-        severity: "med",
-        summary: "온라인 결제·광고 정산 과정에서 본인 인증이나 보호자 동의가 막혀 실행이 멈추는 경우가 많다.",
-        lesson: "수익화 전에 무료 테스트로 수요를 먼저 확인하고, 결제·광고 단계는 보호자 동의하에 설계한다.",
-        precondition: "계좌, 플랫폼 가입, 정산 과정이 보호자 동의와 이용약관 안에서 막힘 없이 작동해야 한다.",
-        test: "실제 결제 연동 전, 가입할 플랫폼의 연령 제한과 정산 조건을 먼저 문서로 확인한다."
+        axis: "수요·시장",
+        title: "초기 유입 경로의 부재",
+        severity: "high",
+        tags: ["홍보", "sns", "커뮤니티", "웹", "사이트", "방문자", "유입", "마케팅", "노출", "공개"],
+        summary: "서비스를 올려도 첫 방문자 50명을 데려올 구체적 채널과 문구가 없으면 개선할 데이터 자체가 쌓이지 않는다.",
+        lesson: "만들기 전에 어디에 어떤 한 줄 문구로 노출할지 먼저 확정하고 반응을 본다.",
+        precondition: "타깃 사용자가 실제로 모여 있는 채널에 반복 노출할 경로가 있어야 한다.",
+        test: "완성 전에 SNS·커뮤니티 1곳에 요약 설명만 올려 댓글·질문 수를 확인한다.",
+        sourceUrl: "",
+        sourceYear: null
       },
       {
         id: "F004",
-        title: "초기 유입(홍보) 경로의 부재",
-        tags: ["홍보", "sns", "커뮤니티", "웹", "사이트", "방문자", "광고", "유튜브", "채널", "숏폼"],
-        severity: "high",
-        summary: "서비스를 올려도 첫 방문자 50~100명을 데려올 구체적 채널과 문구가 없으면 반응 데이터 자체가 쌓이지 않는다.",
-        lesson: "만들기 전에 '어디에 어떤 한 줄로 올릴지'를 먼저 정하고 반응을 테스트한다.",
-        precondition: "타깃 사용자가 실제로 모여 있는 채널에 반복 노출할 수 있는 경로가 있어야 한다.",
-        test: "웹사이트를 완성하기 전, SNS나 커뮤니티 1곳에 한 줄 소개만 올려 댓글·질문 수를 확인한다."
+        axis: "수요·시장",
+        title: "근거·샘플 없는 익명 신뢰 장벽",
+        severity: "low",
+        tags: ["판매", "리포트", "검증", "sns", "분석", "추천", "신뢰", "익명", "샘플"],
+        summary: "이전 결과물 샘플이나 판단 기준이 없는 익명 서비스는 사용자가 시간을 들여 읽거나 결제하기 어렵다.",
+        lesson: "로그인이나 결제 전에도 열어 볼 수 있는 실제 샘플 2~3개와 판정 기준을 첫 화면에 둔다.",
+        precondition: "방문자가 5초 안에 결과물의 수준과 근거 출처를 확인할 수 있어야 한다.",
+        test: "첫 화면 상단에 바로 열어 볼 수 있는 분석 샘플 3건을 배치한다.",
+        sourceUrl: "",
+        sourceYear: null
       },
       {
         id: "F005",
-        title: "검증 전 선제적 비용·장비 지출",
-        tags: ["장비", "구매", "비싼", "돈", "유튜브", "게임", "시작", "투자", "결제"],
+        axis: "수요·시장",
+        title: "너무 넓은 타깃과 모호한 설명",
         severity: "high",
-        summary: "꾸준히 실행할지 확인하기도 전에 장비나 유료 툴부터 사면, 흥미가 식었을 때 매몰 비용만 남는다.",
-        lesson: "현재 가진 기기와 무료 도구만으로 최소 10회 이상 반복 제작한 뒤 업그레이드를 결정한다.",
-        precondition: "초기 1~2개월 동안 주 2회 이상 꾸준히 결과물을 만들 수 있는 시간과 의지가 있어야 한다.",
-        test: "새 장비 구매를 미루고, 지금 가진 스마트폰·노트북만으로 결과물 3개를 먼저 완성해 올린다."
+        tags: ["타깃", "모두", "누구나", "전체", "아이디어", "서비스", "소개", "차별화", "브랜드"],
+        summary: "'누구나 쓸 수 있는 편리한 도구'는 아무도 자기 문제로 느끼지 않아 클릭하지 않는다.",
+        lesson: "'언제, 어떤 상황에 처한, 누구를 위한 도구'인지 한 문장으로 좁혀야 한다.",
+        precondition: "타깃 사용자가 설명을 보고 3초 안에 자기 문제로 인식해야 한다.",
+        test: "대상 범위를 10분의 1로 좁힌 문장을 만들어 반응을 비교한다.",
+        sourceUrl: "",
+        sourceYear: null
       },
       {
         id: "F006",
-        title: "무료 API 한도 소진 및 남용 위험",
-        tags: ["api", "무료", "netlify", "웹", "사이트", "ai", "트래픽", "봇", "공개"],
-        severity: "med",
-        summary: "공개 링크에 요청 횟수 제한이 없으면 한 명이 버튼을 반복 클릭하거나 봇이 접근해 무료 한도가 즉시 소진된다.",
-        lesson: "초기에는 접속 비밀번호, 일일 요청 제한, 또는 지인 대상 비공개 테스트로 먼저 운영한다.",
-        precondition: "예상 방문자 증가 속도가 무료 API 일일 한도를 넘지 않거나 제한 장치가 작동해야 한다.",
-        test: "서버리스 함수에 최대 입력 길이 제한과 간단한 테스트용 접근 코드를 먼저 추가한다."
+        axis: "제품·기술",
+        title: "핵심 기능 전 과도한 스코프 확장",
+        severity: "high",
+        tags: ["기능", "추가", "개발", "웹", "앱", "완성", "로그인", "결제", "디자인", "출시", "데이터베이스"],
+        summary: "첫 사용자도 없는데 로그인·결제·알림을 다 만들다가 지쳐 출시 전에 중단한다.",
+        lesson: "핵심 가치 1가지만 작동하는 최소 버전(MVP)을 먼저 공개한다.",
+        precondition: "핵심 기능 1개만 있어도 사용자가 원하는 결과를 즉시 얻을 수 있어야 한다.",
+        test: "기능 목록에서 '없으면 아예 작동 안 하는 것' 1개만 남기고 나머지는 보류한다.",
+        sourceUrl: "",
+        sourceYear: null
       },
       {
         id: "F007",
-        title: "초기 소규모 광고 수익의 비효율",
-        tags: ["광고", "수익", "웹", "사이트", "방문자", "블로그", "유튜브", "조회수"],
+        axis: "제품·기술",
+        title: "무료 API 한도 소진 및 남용 위험",
         severity: "med",
-        summary: "일일 방문자가 수천 명 미만인 단계에서는 광고 수익이 거의 발생하지 않아 운영 동기만 떨어진다.",
-        lesson: "초기 목표는 광고 수익이 아니라 재방문율과 실제 사용자의 반복 활용 여부여야 한다.",
-        precondition: "지속적으로 검색·공유되어 월 수만 회 이상의 안정적 트래픽이 발생해야 한다.",
-        test: "광고 삽입을 보류하고, 1주일 안에 같은 사용자가 2번 이상 다시 찾는 기능인지 먼저 확인한다."
+        tags: ["api", "무료", "netlify", "vercel", "웹", "사이트", "ai", "트래픽", "봇", "한도", "공개"],
+        summary: "요청 제한 없는 공개 링크는 반복 클릭이나 봇 접근으로 무료 한도가 빠르게 고갈된다.",
+        lesson: "입력 길이 제한, 비공개 테스트, 요청 횟수 제한 중 최소 1개를 기본으로 둔다.",
+        precondition: "예상 요청 수가 무료 API 한도 안에서 통제 가능해야 한다.",
+        test: "서버리스 함수에 최대 글자 수 제한과 접근 제어 설정을 먼저 넣는다.",
+        sourceUrl: "",
+        sourceYear: null
       },
       {
         id: "F008",
-        title: "신뢰도 부족과 익명성 장벽",
-        tags: ["판매", "리포트", "검증", "sns", "상담", "컨설팅", "분석", "추천", "중학생"],
-        severity: "low",
-        summary: "근거 출처나 이전 결과물 샘플이 없는 익명 서비스는 사용자가 시간을 들여 읽거나 돈을 내기 어렵다.",
-        lesson: "실제 분석 샘플 2~3개와 '어떤 기준으로 판정했는지'를 첫 화면에 투명하게 공개한다.",
-        precondition: "방문자가 5초 안에 결과물의 수준과 근거 출처를 확인할 수 있어야 한다.",
-        test: "로그인이나 결제 전에도 눌러 볼 수 있는 실제 검증 샘플 3개를 사이트 상단에 배치한다."
+        axis: "제품·기술",
+        title: "초기 데이터 공백(Cold Start)",
+        severity: "med",
+        tags: ["db", "데이터", "검색", "커뮤니티", "플랫폼", "리뷰", "콘텐츠", "매칭", "초기"],
+        summary: "검색형·커뮤니티형 서비스는 초기 데이터가 비어 있으면 첫 방문자가 바로 이탈한다.",
+        lesson: "사용자가 오기 전에 운영자가 직접 고품질 초기 데이터 20~50건을 먼저 채운다.",
+        precondition: "첫 방문자가 아무것도 입력하지 않아도 볼 만한 결과와 예시가 보여야 한다.",
+        test: "빈 상태 화면 대신 예시 데이터 3개와 실제 색인 데이터 최소 20건을 확보한다.",
+        sourceUrl: "",
+        sourceYear: null
+      },
+      {
+        id: "F009",
+        axis: "제품·기술",
+        title: "API 키 노출 및 보안 실수",
+        severity: "high",
+        tags: ["api", "키", "보안", "깃허브", "github", "프론트엔드", "html", "js", "노출", "환경변수"],
+        summary: "API 키를 HTML/JS 코드나 공개 저장소에 올리면 빠르게 도용·과금될 수 있다.",
+        lesson: "키는 반드시 환경 변수와 서버리스 함수 뒤에만 둔다.",
+        precondition: "외부 API 호출이 클라이언트가 아닌 서버 측 함수에서만 실행되어야 한다.",
+        test: "배포된 사이트 소스에서 키 문자열이 검색되지 않는지 확인한다.",
+        sourceUrl: "",
+        sourceYear: null
+      },
+      {
+        id: "F010",
+        axis: "제품·기술",
+        title: "재방문 이유 없는 일회성 구조",
+        severity: "med",
+        tags: ["재방문", "리텐션", "일회성", "구독", "유지", "웹", "앱", "테스트"],
+        summary: "한 번 눌러 보고 끝나는 도구는 계속 새 방문자를 데려와야 해서 유지 비용이 커진다.",
+        lesson: "기록이 쌓이거나 DB가 갱신되어 다시 찾을 수밖에 없는 고리를 붙인다.",
+        precondition: "사용자가 같은 문제를 1~4주 안에 다시 겪거나 이전 결과를 참고할 이유가 있어야 한다.",
+        test: "첫 사용자 3명에게 언제 다시 이 도구를 열 것 같은지 구체적 시점을 물어본다.",
+        sourceUrl: "",
+        sourceYear: null
+      },
+      {
+        id: "F011",
+        axis: "수익·운영",
+        title: "초기 소규모 광고 수익의 비효율",
+        severity: "med",
+        tags: ["광고", "애드센스", "수익", "웹", "사이트", "방문자", "블로그", "유튜브", "조회수", "운영"],
+        summary: "일일 방문자가 적은 초기 단계에서는 광고 수익이 거의 발생하지 않아 유지 동기가 떨어진다.",
+        lesson: "초기 목표는 광고 수익이 아니라 재방문율과 실제 반복 사용 횟수로 잡는다.",
+        precondition: "지속적인 검색·공유 유입으로 충분한 월간 트래픽이 발생해야 한다.",
+        test: "광고를 보류하고 1주일 안에 같은 사용자가 2번 이상 다시 쓰는지 먼저 확인한다.",
+        sourceUrl: "",
+        sourceYear: null
+      },
+      {
+        id: "F012",
+        axis: "수익·운영",
+        title: "검증 전 선제적 비용·구독 지출",
+        severity: "high",
+        tags: ["장비", "구매", "비싼", "유료툴", "구독", "도메인", "투자", "돈", "결제", "시작"],
+        summary: "수요나 지속성을 확인하기 전에 장비나 유료 구독부터 결제하면 매몰 비용만 남는다.",
+        lesson: "무료 도구와 기존 환경으로 최소 10회 이상 반복 제작한 뒤 업그레이드를 결정한다.",
+        precondition: "유료 전환 전에도 핵심 워크플로를 무료 티어로 끝까지 돌릴 수 있어야 한다.",
+        test: "결제를 보류하고 현재 환경만으로 결과물 3개를 먼저 완성해 공개한다.",
+        sourceUrl: "",
+        sourceYear: null
+      },
+      {
+        id: "F013",
+        axis: "수익·운영",
+        title: "원가·수수료·시간 대비 마진 누락",
+        severity: "med",
+        tags: ["가격", "원가", "수수료", "마진", "순수익", "시간", "주문", "제작", "외주", "판매"],
+        summary: "1건 처리 시간과 수수료·API 비용을 빼고 가격을 정하면 팔릴수록 지치고 손해가 난다.",
+        lesson: "판매 전 건당 소요 시간과 변동비를 제외한 순수익을 먼저 계산한다.",
+        precondition: "주문이 동시에 늘어도 감당 가능한 시간 단가와 자동화 구조여야 한다.",
+        test: "실제 1건을 처리하며 걸린 시간과 비용을 측정해 최소 가격을 다시 산정한다.",
+        sourceUrl: "",
+        sourceYear: null
+      },
+      {
+        id: "F014",
+        axis: "수익·운영",
+        title: "결제·약관·정산 절차의 병목",
+        severity: "med",
+        tags: ["결제", "계좌", "송금", "판매", "플랫폼", "수익", "정산", "사업자", "약관", "유료"],
+        summary: "실제 돈을 받는 단계에서 본인 인증, 약관, 정산 조건에 막혀 프로젝트가 멈추는 경우가 많다.",
+        lesson: "수익화 연동 전 정산·약관 조건을 먼저 확인하고, 무료 테스트로 수요를 선검증한다.",
+        precondition: "선택한 결제·정산 수단이 이용약관 안에서 막힘 없이 작동해야 한다.",
+        test: "결제 붙이기 전 사용할 플랫폼의 정산·수수료·제한 조건을 문서로 점검한다.",
+        sourceUrl: "",
+        sourceYear: null
+      },
+      {
+        id: "F015",
+        axis: "수익·운영",
+        title: "저작권·라이선스 위반 리스크",
+        severity: "high",
+        tags: ["저작권", "이미지", "폰트", "음원", "크롤링", "스크래핑", "약관", "정지", "삭제", "무단"],
+        summary: "상업적 이용이 제한된 자료나 무단 크롤링 데이터를 쓰면 경고 없이 서비스가 중단될 수 있다.",
+        lesson: "직접 만든 자료, 공공 데이터, 상업적 허용 라이선스만 사용하고 출처를 기록한다.",
+        precondition: "모든 외부 자료의 라이선스와 출처 URL을 확인 가능해야 한다.",
+        test: "사용하는 핵심 자료마다 라이선스 조건을 한 줄씩 정리해 둔다.",
+        sourceUrl: "",
+        sourceYear: null
       }
     ];
 
     let failureCases = initialCases.map((c) => ({ ...c }));
+    let dbFilter = "전체";
     let lastReportText = "";
 
     const navBtns = document.querySelectorAll(".nav-btn");
@@ -946,6 +1095,7 @@
     const dbSubtitle = document.getElementById("dbSubtitle");
     const toggleAddBtn = document.getElementById("toggleAddBtn");
     const addCaseForm = document.getElementById("addCaseForm");
+    const axisFilters = document.querySelectorAll(".filter-btn");
     const toast = document.getElementById("toast");
 
     function showToast(msg) {
@@ -962,28 +1112,43 @@
         .replace(/"/g, "&quot;");
     }
 
+    function severityLabel(sev) {
+      if (sev === "high") return "치명도 높음";
+      if (sev === "med") return "치명도 중간";
+      return "치명도 낮음";
+    }
+
+    function sourceBadgeText(item) {
+      if (item.sourceUrl) {
+        return item.sourceYear ? `외부 출처 (${item.sourceYear})` : "외부 출처";
+      }
+      return "내부 기준";
+    }
+
     function updateCounts() {
+      const extCount = failureCases.filter((c) => Boolean(c.sourceUrl)).length;
       headerCount.textContent = `색인 사례 ${failureCases.length}건`;
-      dbSubtitle.textContent = `검증 시 키워드 매칭에 사용되는 실제 실패·리스크 기준 문서입니다. (현재 ${failureCases.length}건)`;
+      dbSubtitle.textContent = `총 ${failureCases.length}건 (외부 출처 ${extCount}건 · 내부 기준 ${failureCases.length - extCount}건)`;
     }
 
     function switchView(viewName) {
-      navBtns.forEach((btn) => {
-        btn.classList.toggle("active", btn.dataset.view === viewName);
-      });
-      views.forEach((v) => {
-        v.classList.toggle("active", v.id === `view-${viewName}`);
-      });
+      navBtns.forEach((btn) => btn.classList.toggle("active", btn.dataset.view === viewName));
+      views.forEach((v) => v.classList.toggle("active", v.id === `view-${viewName}`));
       if (viewName === "database") renderDatabase();
     }
 
-    navBtns.forEach((btn) => {
-      btn.addEventListener("click", () => switchView(btn.dataset.view));
-    });
-
+    navBtns.forEach((btn) => btn.addEventListener("click", () => switchView(btn.dataset.view)));
     brandLink.addEventListener("click", (e) => {
       e.preventDefault();
       switchView("verify");
+    });
+
+    axisFilters.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        dbFilter = btn.dataset.cat;
+        axisFilters.forEach((b) => b.classList.toggle("active", b === btn));
+        renderDatabase();
+      });
     });
 
     document.querySelectorAll(".sample-link").forEach((btn) => {
@@ -993,22 +1158,21 @@
       });
     });
 
-    function findRelevantCases(query, topK = 4) {
+    function findRelevantCases(query, topK = 5) {
       const lower = query.toLowerCase();
+      const compact = lower.replace(/\s+/g, "");
       return failureCases
         .map((item) => {
           let score = 0;
           const hits = [];
-          for (const tag of item.tags) {
+          for (const tag of item.tags || []) {
             if (lower.includes(tag.toLowerCase())) {
               score += 2;
               hits.push(tag);
             }
           }
-          const titleKey = item.title.replace(/\s+/g, "").slice(0, 4).toLowerCase();
-          if (titleKey && lower.replace(/\s+/g, "").includes(titleKey)) {
-            score += 1;
-          }
+          const titleKey = (item.title || "").replace(/\s+/g, "").slice(0, 4).toLowerCase();
+          if (titleKey && compact.includes(titleKey)) score += 1;
           return { ...item, score, hits };
         })
         .filter((item) => item.score > 0)
@@ -1016,104 +1180,70 @@
         .slice(0, topK);
     }
 
-    function severityLabel(sev) {
-      if (sev === "high") return "치명도 높음";
-      if (sev === "med") return "치명도 중간";
-      return "치명도 낮음";
+    function computeAxisSummary(matched) {
+      const axes = ["수요·시장", "제품·기술", "수익·운영"];
+      return axes.map((axisName) => {
+        const items = matched.filter((m) => (m.axis || m.category) === axisName);
+        if (items.length === 0) {
+          return { axisName, cls: "none", status: "근거 없음", detail: "일치 사례 0건" };
+        }
+        const high = items.filter((i) => i.severity === "high").length;
+        if (high > 0) {
+          return {
+            axisName,
+            cls: "high",
+            status: "우선 보완",
+            detail: `높음 ${high}건 · 총 ${items.length}건`
+          };
+        }
+        return {
+          axisName,
+          cls: "med",
+          status: "점검 필요",
+          detail: `중간·낮음 ${items.length}건`
+        };
+      });
     }
 
-    function renderReport(idea, matched) {
-      const highCount = matched.filter((m) => m.severity === "high").length;
-      const medCount = matched.filter((m) => m.severity === "med").length;
-      const lowCount = matched.filter((m) => m.severity === "low").length;
-      const total = matched.length;
-
-      let verdict = "근거 부족";
-      let verdictClass = "insufficient";
-      let verdictReason = "내부 사례 DB에서 직접 겹치는 실패 패턴을 찾지 못했습니다. 일반 추론으로 채우지 않았으므로, 사례 DB를 추가하거나 계획을 더 구체적으로 입력해 주세요.";
-
-      if (total > 0) {
-        if (highCount >= 2 || (highCount >= 1 && total >= 3)) {
-          verdict = "보류 권고";
-          verdictClass = "hold";
-          verdictReason = `일치한 사례 ${total}건 중 치명도 '높음'이 ${highCount}건 포함되었습니다. 비용이나 시간을 쓰기 전에 핵심 전제부터 수정해야 합니다.`;
-        } else {
-          verdict = "조건부 수정";
-          verdictClass = "conditional";
-          verdictReason = `치명적인 중단 요인보다는 사전 점검이 필요한 조건이 ${total}건 확인되었습니다. 아래 최소 실험으로 먼저 검증하세요.`;
-        }
+    function bindReportActions() {
+      const copyBtn = document.getElementById("copyReportBtn");
+      if (copyBtn) {
+        copyBtn.addEventListener("click", () => {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard
+              .writeText(lastReportText)
+              .then(() => showToast("리포트를 복사했습니다."))
+              .catch(() => fallbackCopy(lastReportText));
+          } else {
+            fallbackCopy(lastReportText);
+          }
+        });
       }
 
-      const preconditions = matched.length > 0
-        ? matched.slice(0, 3).map((m) => ({ text: m.precondition, id: m.id }))
-        : [{ text: "확인 필요 — 입력된 문장이 추상적이거나 현재 사례 DB와 겹치는 키워드가 부족합니다.", id: null }];
+      reportArea.querySelectorAll(".cite-link").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = document.getElementById(`src-${btn.dataset.cite}`);
+          if (!target) return;
+          reportArea.querySelectorAll(".source-row").forEach((el) => el.classList.remove("highlighted"));
+          target.classList.add("highlighted");
+          target.scrollIntoView({ behavior: "smooth", block: "center" });
+          setTimeout(() => target.classList.remove("highlighted"), 2600);
+        });
+      });
+    }
 
-      const primary = matched[0] || null;
-      const pct = (n) => (total > 0 ? Math.round((n / total) * 100) : 0);
-
-      // Build plain-text copy version
-      lastReportText = [
-        `[CounterCheck 검증 리포트]`,
-        `검증 대상: ${idea}`,
-        `종합 판정: ${verdict} — ${verdictReason}`,
-        ``,
-        `1. 핵심 전제`,
-        ...preconditions.map((p) => `- ${p.text}${p.id ? ` [${p.id}]` : ""}`),
-        ``,
-        `2. 주요 반대 근거`,
-        ...(total > 0
-          ? matched.map((m) => `- [${m.id}] ${m.title} (${severityLabel(m.severity)}): ${m.summary}`)
-          : [`- 일치하는 내부 실패 사례 없음 (확인 필요)`]),
-        ``,
-        `3. 가장 먼저 무너질 지점`,
-        primary ? `- [${primary.id}] ${primary.title}: ${primary.lesson}` : `- 확인 필요`,
-        ``,
-        `4. 최소 비용 사전 검증`,
-        primary ? `- ${primary.test}` : `- 유사한 실패 사례 3건을 먼저 수집해 사례 DB에 추가한 뒤 재검증하세요.`
-      ].join("\n");
-
-      statusText.textContent = `사례 DB ${failureCases.length}건 검색 완료 · 관련 근거 ${total}건 연결`;
-      statusMeta.textContent = total > 0 ? matched.map((m) => `[${m.id}]`).join(" ") : "NO_MATCH";
-      statusLine.classList.add("visible");
-
-      const findingsHtml = total > 0
-        ? matched
-            .map(
-              (m) => `
-            <div class="finding-row">
-              <div class="finding-head">
-                <span class="finding-title">${escapeHtml(m.title)} <button type="button" class="cite-link" data-cite="${m.id}">[${m.id}]</button></span>
-                <span class="severity ${m.severity}">${severityLabel(m.severity)}</span>
-              </div>
-              <p class="finding-body">${escapeHtml(m.summary)} 교훈: ${escapeHtml(m.lesson)}</p>
-            </div>`
-            )
-            .join("")
-        : `<p class="finding-body">현재 DB에서 일치하는 실패 사례가 없습니다. 근거 없는 추측으로 반대 논리를 지어내지 않았습니다.</p>`;
-
-      const sourcesHtml = total > 0
-        ? matched
-            .map(
-              (m) => `
-            <div class="source-row" id="src-${m.id}">
-              <div class="source-top">
-                <span class="source-id">[${m.id}]</span>
-                <span class="source-title">${escapeHtml(m.title)}</span>
-                <span class="source-score">매칭 ${m.score}점 (${escapeHtml(m.hits.join(", "))})</span>
-              </div>
-              <p class="source-summary">${escapeHtml(m.summary)}</p>
-              <p class="source-lesson">기준: ${escapeHtml(m.lesson)}</p>
-            </div>`
-            )
-            .join("")
-        : `<p class="finding-body">연결된 출처 없음. 상단 '사례 DB' 탭에서 관련 키워드가 포함된 사례를 추가하면 즉시 반영됩니다.</p>`;
-
-      const meterHtml = total > 0
-        ? `
+    function buildMeterHtml(highCount, medCount, lowCount, total) {
+      if (total === 0) return "";
+      const pct = (n) => Math.round((n / total) * 100);
+      const summaryLine =
+        highCount > 0
+          ? `매칭된 근거 ${total}건 중 ${highCount}건이 실행 전 중단·수정 요인입니다.`
+          : `매칭된 근거 ${total}건 중 치명적 중단 요인은 없으나 사전 점검이 필요합니다.`;
+      return `
         <div class="meter-block">
           <div class="meter-header">
-            <span class="meter-title">위험도 분포</span>
-            <span class="meter-summary">검색된 근거 ${total}건 기준</span>
+            <span class="meter-title">${summaryLine}</span>
+            <span class="meter-summary mono">${total}건 기준</span>
           </div>
           <div class="meter-bar" role="img" aria-label="높음 ${highCount}건, 중간 ${medCount}건, 낮음 ${lowCount}건">
             ${highCount > 0 ? `<div class="meter-seg-high" style="width:${pct(highCount)}%"></div>` : ""}
@@ -1125,8 +1255,99 @@
             <span><span class="dot" style="background:#B45309"></span>중간 ${medCount}건</span>
             <span><span class="dot" style="background:#71717A"></span>낮음 ${lowCount}건</span>
           </div>
+        </div>
+      `;
+    }
+
+    function buildAxesHtml(matched) {
+      const axes = computeAxisSummary(matched);
+      return `
+        <div class="axes-row" aria-label="3개 축 검증 요약">
+          ${axes
+            .map(
+              (a) => `
+            <div class="axis-col">
+              <div class="axis-name">${a.axisName}</div>
+              <div class="axis-status ${a.cls}">${a.status}</div>
+              <div class="axis-detail mono">${a.detail}</div>
+            </div>`
+            )
+            .join("")}
+        </div>
+      `;
+    }
+
+    function buildSourcesHtml(matched) {
+      if (matched.length === 0) {
+        return `<p class="finding-body">연결된 출처 없음. 상단 '사례 DB' 탭에서 관련 사례를 추가하면 즉시 반영됩니다.</p>`;
+      }
+      return matched
+        .map(
+          (m) => `
+        <div class="source-row" id="src-${m.id}">
+          <div class="source-top">
+            <span class="source-id mono">[${m.id}]</span>
+            <span class="source-title">${escapeHtml(m.title)}</span>
+            <span class="source-score mono">매칭 ${m.score}점${m.hits && m.hits.length ? ` (${escapeHtml(m.hits.join(", "))})` : ""}</span>
+          </div>
+          <div class="source-snapshot mono">${escapeHtml(m.axis || m.category || "일반")} · ${severityLabel(m.severity)} · ${sourceBadgeText(m)}${m.sourceUrl ? ` · <a class="source-ext" href="${escapeHtml(m.sourceUrl)}" target="_blank" rel="noopener noreferrer">원문 열기</a>` : ""}</div>
+          <p class="source-summary">${escapeHtml(m.summary)}</p>
+          <p class="source-lesson">기준: ${escapeHtml(m.lesson)}</p>
         </div>`
-        : "";
+        )
+        .join("");
+    }
+
+    function renderReport(idea, matched, modeLabel) {
+      const highCount = matched.filter((m) => m.severity === "high").length;
+      const medCount = matched.filter((m) => m.severity === "med").length;
+      const lowCount = matched.filter((m) => m.severity === "low").length;
+      const total = matched.length;
+
+      let verdict = "근거 부족";
+      let verdictClass = "insufficient";
+      let verdictReason = "현재 사례 DB에서 직접 겹치는 실패 패턴을 찾지 못했습니다. 근거 없는 추측으로 채우지 않았습니다.";
+
+      if (total > 0) {
+        if (highCount >= 2 || (highCount >= 1 && total >= 3)) {
+          verdict = "보류 권고";
+          verdictClass = "hold";
+          verdictReason = `일치한 사례 ${total}건 중 치명도 '높음'이 ${highCount}건 포함되었습니다. 비용·시간 투입 전 핵심 전제를 수정해야 합니다.`;
+        } else {
+          verdict = "조건부 수정";
+          verdictClass = "conditional";
+          verdictReason = `사전 점검이 필요한 조건이 ${total}건 확인되었습니다. 아래 최소 실험으로 먼저 검증하세요.`;
+        }
+      }
+
+      const preconditions = total > 0
+        ? matched.slice(0, 3).map((m) => ({ text: m.precondition, id: m.id }))
+        : [{ text: "확인 필요 — 현재 DB와 겹치는 조건이 부족합니다.", id: null }];
+      const primary = matched[0] || null;
+
+      lastReportText = [
+        `[CounterCheck 검증 리포트]`,
+        `검증 대상: ${idea}`,
+        `종합 판정: ${verdict} — ${verdictReason}`,
+        ``,
+        `1. 핵심 전제`,
+        ...preconditions.map((p) => `- ${p.text}${p.id ? ` [${p.id}]` : ""}`),
+        ``,
+        `2. 주요 반대 근거`,
+        ...(total > 0
+          ? matched.map((m) => `- [${m.id}] ${m.title} (${m.axis || "일반"} · ${severityLabel(m.severity)}): ${m.summary}`)
+          : [`- 일치하는 내부 실패 사례 없음`]),
+        ``,
+        `3. 가장 먼저 무너질 지점`,
+        primary ? `- [${primary.id}] ${primary.title}: ${primary.lesson}` : `- 확인 필요`,
+        ``,
+        `4. 최소 비용 사전 검증`,
+        primary ? `- ${primary.test}` : `- 유사한 실패 사례를 먼저 수집해 DB에 추가한 뒤 재검증하세요.`
+      ].join("\n");
+
+      statusText.textContent = `사례 DB ${failureCases.length}건 검색 완료 · 관련 근거 ${total}건 · ${modeLabel}`;
+      statusMeta.textContent = total > 0 ? matched.map((m) => `[${m.id}]`).join(" ") : "NO_MATCH";
+      statusLine.classList.add("visible");
 
       reportArea.innerHTML = `
         <div class="report-top">
@@ -1138,7 +1359,8 @@
           <button type="button" class="copy-btn" id="copyReportBtn">리포트 복사</button>
         </div>
 
-        ${meterHtml}
+        ${buildMeterHtml(highCount, medCount, lowCount, total)}
+        ${buildAxesHtml(matched)}
 
         <div class="section">
           <h2 class="section-title">1. 핵심 전제 <span class="section-meta">성공하려면 참이어야 하는 조건</span></h2>
@@ -1156,7 +1378,23 @@
 
         <div class="section">
           <h2 class="section-title">2. 주요 반대 근거 <span class="section-meta">${total}건 확인됨</span></h2>
-          ${findingsHtml}
+          ${
+            total > 0
+              ? matched
+                  .map(
+                    (m) => `
+                  <div class="finding-row">
+                    <div class="finding-head">
+                      <span class="finding-title">${escapeHtml(m.title)} <button type="button" class="cite-link" data-cite="${m.id}">[${m.id}]</button></span>
+                      <span class="severity ${m.severity}">${severityLabel(m.severity)}</span>
+                    </div>
+                    <div class="snapshot-line mono">${escapeHtml(m.axis || m.category || "일반")} · ${sourceBadgeText(m)}</div>
+                    <p class="finding-body">${escapeHtml(m.summary)} 교훈: ${escapeHtml(m.lesson)}</p>
+                  </div>`
+                  )
+                  .join("")
+              : `<p class="finding-body">일치하는 실패 사례가 없습니다. 근거 없는 추측으로 반대 논리를 생성하지 않았습니다.</p>`
+          }
         </div>
 
         <div class="section">
@@ -1174,71 +1412,26 @@
         <div class="section">
           <h2 class="section-title">4. 최소 비용 사전 검증 <span class="section-meta">1~3일 실험</span></h2>
           <p class="finding-body" style="color:var(--ink);font-size:15px;">
-            ${escapeHtml(primary ? primary.test : "유사한 실패 사례 3건을 먼저 수집해 '사례 DB'에 추가한 뒤 다시 검증하세요.")}
+            ${escapeHtml(primary ? primary.test : "관련 실패 사례 3건을 먼저 수집해 '사례 DB'에 추가한 뒤 다시 검증하세요.")}
           </p>
         </div>
 
         <div class="section">
-          <h2 class="section-title">참고한 실패 사례 <span class="section-meta">클릭된 인용 번호와 1:1 연결</span></h2>
-          ${sourcesHtml}
+          <h2 class="section-title">참고한 실패 사례 <span class="section-meta">인용 번호 1:1 연결 · 출처 유무 투명 표시</span></h2>
+          ${buildSourcesHtml(matched)}
         </div>
-
-        <p class="honesty-note">
-          한계 안내: 이 미리보기는 내장된 키워드 매칭과 로컬 실패 사례 DB(${failureCases.length}건)만으로 작동합니다. Netlify 배포 시 서버리스 함수에서 Gemini API와 연결하면, 검색된 사례를 바탕으로 더 정교한 문장형 검증 리포트가 생성됩니다.
-        </p>
       `;
 
       reportArea.classList.add("visible");
-
-      // Bind copy button
-      document.getElementById("copyReportBtn").addEventListener("click", () => {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard
-            .writeText(lastReportText)
-            .then(() => showToast("리포트를 복사했습니다."))
-            .catch(() => fallbackCopy(lastReportText));
-        } else {
-          fallbackCopy(lastReportText);
-        }
-      });
-
-      // Bind citation click -> scroll & highlight source
-      reportArea.querySelectorAll(".cite-link").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const id = btn.dataset.cite;
-          const target = document.getElementById(`src-${id}`);
-          if (!target) return;
-          reportArea.querySelectorAll(".source-row").forEach((el) => el.classList.remove("highlighted"));
-          target.classList.add("highlighted");
-          target.scrollIntoView({ behavior: "smooth", block: "center" });
-          setTimeout(() => target.classList.remove("highlighted"), 2600);
-        });
-      });
+      bindReportActions();
     }
 
-    function fallbackCopy(text) {
-      const ta = document.createElement("textarea");
-      ta.value = text;
-      ta.style.position = "fixed";
-      ta.style.left = "-9999px";
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand("copy");
-        showToast("리포트를 복사했습니다.");
-      } catch (e) {
-        showToast("복사에 실패했습니다.");
-      }
-      document.body.removeChild(ta);
-    }
-
-    function renderAiReport(idea, matched, aiSummary, totalCount, modeLabel) {
-      const total = matched.length;
-      const highCount = (aiSummary.findings || []).filter((f) => f.severity === "high").length;
-      const medCount = (aiSummary.findings || []).filter((f) => f.severity === "med").length;
-      const lowCount = (aiSummary.findings || []).filter((f) => f.severity === "low").length;
-      const fTotal = Math.max(highCount + medCount + lowCount, 1);
-      const pct = (n) => Math.round((n / fTotal) * 100);
+    function renderAiReport(idea, matched, aiSummary, totalCount) {
+      const findings = aiSummary.findings || [];
+      const highCount = findings.filter((f) => f.severity === "high").length;
+      const medCount = findings.filter((f) => f.severity === "med").length;
+      const lowCount = findings.filter((f) => f.severity === "low").length;
+      const totalFindings = findings.length;
 
       const vClass =
         aiSummary.verdict === "보류 권고"
@@ -1246,10 +1439,6 @@
           : aiSummary.verdict === "조건부 수정"
           ? "conditional"
           : "insufficient";
-
-      statusText.textContent = `사례 DB ${totalCount}건 검색 완료 · 관련 근거 ${total}건 · ${modeLabel}`;
-      statusMeta.textContent = total > 0 ? matched.map((m) => `[${m.id}]`).join(" ") : "NO_MATCH";
-      statusLine.classList.add("visible");
 
       lastReportText = [
         `[CounterCheck 검증 리포트]`,
@@ -1260,7 +1449,7 @@
         ...(aiSummary.preconditions || []).map((p) => `- ${p}`),
         ``,
         `2. 주요 반대 근거`,
-        ...(aiSummary.findings || []).map((f) => `- [${f.id || "일반"}] ${f.title} (${severityLabel(f.severity)}): ${f.detail}`),
+        ...findings.map((f) => `- [${f.id || "일반"}] ${f.title} (${severityLabel(f.severity)}): ${f.detail}`),
         ``,
         `3. 가장 먼저 무너질 지점`,
         aiSummary.firstBreak ? `- ${aiSummary.firstBreak.title}: ${aiSummary.firstBreak.detail}` : `- 확인 필요`,
@@ -1269,35 +1458,9 @@
         `- ${aiSummary.experiment || "확인 필요"}`
       ].join("\n");
 
-      const findingsHtml = (aiSummary.findings || [])
-        .map(
-          (f) => `
-          <div class="finding-row">
-            <div class="finding-head">
-              <span class="finding-title">${escapeHtml(f.title)} ${f.id && matched.some((m) => m.id === f.id) ? `<button type="button" class="cite-link" data-cite="${escapeHtml(f.id)}">[${escapeHtml(f.id)}]</button>` : ""}</span>
-              <span class="severity ${escapeHtml(f.severity || "med")}">${severityLabel(f.severity)}</span>
-            </div>
-            <p class="finding-body">${escapeHtml(f.detail)}</p>
-          </div>`
-        )
-        .join("");
-
-      const sourcesHtml = total > 0
-        ? matched
-            .map(
-              (m) => `
-            <div class="source-row" id="src-${m.id}">
-              <div class="source-top">
-                <span class="source-id">[${m.id}]</span>
-                <span class="source-title">${escapeHtml(m.title)}</span>
-                <span class="source-score">매칭 ${m.score}점 (${escapeHtml((m.hits || []).join(", "))})</span>
-              </div>
-              <p class="source-summary">${escapeHtml(m.summary)}</p>
-              <p class="source-lesson">기준: ${escapeHtml(m.lesson)}</p>
-            </div>`
-            )
-            .join("")
-        : `<p class="finding-body">연결된 내부 사례 없음.</p>`;
+      statusText.textContent = `사례 DB ${totalCount}건 검색 완료 · 근거 ${matched.length}건 · Gemini API`;
+      statusMeta.textContent = matched.length > 0 ? matched.map((m) => `[${m.id}]`).join(" ") : "NO_MATCH";
+      statusLine.classList.add("visible");
 
       reportArea.innerHTML = `
         <div class="report-top">
@@ -1309,22 +1472,8 @@
           <button type="button" class="copy-btn" id="copyReportBtn">리포트 복사</button>
         </div>
 
-        <div class="meter-block">
-          <div class="meter-header">
-            <span class="meter-title">위험도 분포</span>
-            <span class="meter-summary">지적된 반대 근거 기준</span>
-          </div>
-          <div class="meter-bar">
-            ${highCount > 0 ? `<div class="meter-seg-high" style="width:${pct(highCount)}%"></div>` : ""}
-            ${medCount > 0 ? `<div class="meter-seg-med" style="width:${pct(medCount)}%"></div>` : ""}
-            ${lowCount > 0 ? `<div class="meter-seg-low" style="width:${pct(lowCount)}%"></div>` : ""}
-          </div>
-          <div class="meter-legend">
-            <span><span class="dot" style="background:var(--high)"></span>높음 ${highCount}건</span>
-            <span><span class="dot" style="background:#B45309"></span>중간 ${medCount}건</span>
-            <span><span class="dot" style="background:#71717A"></span>낮음 ${lowCount}건</span>
-          </div>
-        </div>
+        ${buildMeterHtml(highCount, medCount, lowCount, totalFindings)}
+        ${buildAxesHtml(matched)}
 
         <div class="section">
           <h2 class="section-title">1. 핵심 전제</h2>
@@ -1334,8 +1483,25 @@
         </div>
 
         <div class="section">
-          <h2 class="section-title">2. 주요 반대 근거</h2>
-          ${findingsHtml || `<p class="finding-body">확인된 항목 없음.</p>`}
+          <h2 class="section-title">2. 주요 반대 근거 <span class="section-meta">${totalFindings}건</span></h2>
+          ${
+            findings.length > 0
+              ? findings
+                  .map((f) => {
+                    const matchedSrc = matched.find((m) => m.id === f.id);
+                    return `
+                    <div class="finding-row">
+                      <div class="finding-head">
+                        <span class="finding-title">${escapeHtml(f.title)} ${matchedSrc ? `<button type="button" class="cite-link" data-cite="${escapeHtml(f.id)}">[${escapeHtml(f.id)}]</button>` : ""}</span>
+                        <span class="severity ${escapeHtml(f.severity || "med")}">${severityLabel(f.severity)}</span>
+                      </div>
+                      ${matchedSrc ? `<div class="snapshot-line mono">${escapeHtml(matchedSrc.axis || matchedSrc.category || "일반")} · ${sourceBadgeText(matchedSrc)}</div>` : ""}
+                      <p class="finding-body">${escapeHtml(f.detail)}</p>
+                    </div>`;
+                  })
+                  .join("")
+              : `<p class="finding-body">확인된 항목 없음.</p>`
+          }
         </div>
 
         <div class="section">
@@ -1356,34 +1522,29 @@
         </div>
 
         <div class="section">
-          <h2 class="section-title">참고한 실패 사례 <span class="section-meta">data/failures.json</span></h2>
-          ${sourcesHtml}
+          <h2 class="section-title">참고한 실패 사례 <span class="section-meta">인용 번호 1:1 연결 · 출처 유무 투명 표시</span></h2>
+          ${buildSourcesHtml(matched)}
         </div>
       `;
 
       reportArea.classList.add("visible");
+      bindReportActions();
+    }
 
-      document.getElementById("copyReportBtn").addEventListener("click", () => {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard
-            .writeText(lastReportText)
-            .then(() => showToast("리포트를 복사했습니다."))
-            .catch(() => fallbackCopy(lastReportText));
-        } else {
-          fallbackCopy(lastReportText);
-        }
-      });
-
-      reportArea.querySelectorAll(".cite-link").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const target = document.getElementById(`src-${btn.dataset.cite}`);
-          if (!target) return;
-          reportArea.querySelectorAll(".source-row").forEach((el) => el.classList.remove("highlighted"));
-          target.classList.add("highlighted");
-          target.scrollIntoView({ behavior: "smooth", block: "center" });
-          setTimeout(() => target.classList.remove("highlighted"), 2600);
-        });
-      });
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("리포트를 복사했습니다.");
+      } catch (e) {
+        showToast("복사에 실패했습니다.");
+      }
+      document.body.removeChild(ta);
     }
 
     async function runCheck(rawIdea) {
@@ -1404,19 +1565,18 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ idea })
         });
-        if (!res.ok) throw new Error("Server fallback");
+        if (!res.ok) throw new Error("fallback");
         const data = await res.json();
         if (data.aiSummary) {
-          if (footerEl) footerEl.textContent = "Gemini API 연동 중";
-          renderAiReport(idea, data.matchedCases || [], data.aiSummary, data.totalCount || failureCases.length, "Gemini API");
+          footerEl.textContent = "Gemini API 연동 중";
+          renderAiReport(idea, data.matchedCases || [], data.aiSummary, data.totalCount || failureCases.length);
         } else {
-          if (footerEl) footerEl.textContent = "사례 검색 모드 (AI 분석을 사용할 수 없음)";
-          renderReport(idea, data.matchedCases || findRelevantCases(idea, 4));
+          footerEl.textContent = "사례 검색 모드 (AI 응답 없음)";
+          renderReport(idea, data.matchedCases || findRelevantCases(idea, 5), "사례 검색");
         }
       } catch (_) {
-        if (footerEl) footerEl.textContent = "로컬 fallback 모드";
-        const matched = findRelevantCases(idea, 4);
-        renderReport(idea, matched);
+        footerEl.textContent = "로컬 색인 모드 (배포 시 Gemini API 자동 연동)";
+        renderReport(idea, findRelevantCases(idea, 5), "로컬 색인");
       } finally {
         submitBtn.disabled = false;
         submitBtn.textContent = "근거 검색 및 검증";
@@ -1429,18 +1589,23 @@
     });
 
     function renderDatabase() {
-      dbList.innerHTML = failureCases
+      const filtered =
+        dbFilter === "전체"
+          ? failureCases
+          : failureCases.filter((c) => (c.axis || c.category) === dbFilter);
+
+      dbList.innerHTML = filtered
         .map(
           (c) => `
         <div class="source-row">
           <div class="source-top">
-            <span class="source-id">[${c.id}]</span>
+            <span class="source-id mono">[${c.id}]</span>
             <span class="source-title">${escapeHtml(c.title)}</span>
             <span class="source-score severity ${c.severity}">${severityLabel(c.severity)}</span>
           </div>
+          <div class="source-snapshot mono">${escapeHtml(c.axis || c.category)} · ${sourceBadgeText(c)}${c.sourceUrl ? ` · <a class="source-ext" href="${escapeHtml(c.sourceUrl)}" target="_blank" rel="noopener noreferrer">원문 열기</a>` : ""}</div>
           <p class="source-summary">${escapeHtml(c.summary)}</p>
           <p class="source-lesson">기준: ${escapeHtml(c.lesson)}</p>
-          <div class="db-tags">tags: ${escapeHtml(c.tags.join(", "))}</div>
         </div>`
         )
         .join("");
@@ -1454,26 +1619,31 @@
     addCaseForm.addEventListener("submit", (e) => {
       e.preventDefault();
       const title = document.getElementById("caseTitle").value.trim();
-      const rawTags = document.getElementById("caseTags").value;
-      const summary = document.getElementById("caseSummary").value.trim();
-      const lesson = document.getElementById("caseLesson").value.trim();
-      const tags = rawTags
-        .split(",")
+      const axis = document.getElementById("caseCategory").value;
+      const severity = document.getElementById("caseSeverity").value;
+      const tags = document
+        .getElementById("caseTags")
+        .value.split(",")
         .map((t) => t.trim())
         .filter(Boolean);
-
+      const sourceUrl = document.getElementById("caseUrl").value.trim();
+      const summary = document.getElementById("caseSummary").value.trim();
+      const lesson = document.getElementById("caseLesson").value.trim();
       if (!title || tags.length === 0 || !summary || !lesson) return;
 
-      const nextNum = String(failureCases.length + 1).padStart(3, "0");
+      const nextId = `F${String(failureCases.length + 1).padStart(3, "0")}`;
       failureCases.push({
-        id: `F${nextNum}`,
+        id: nextId,
+        axis,
         title,
+        severity,
         tags,
-        severity: "med",
         summary,
         lesson,
         precondition: lesson,
-        test: `실제 실행 전 '${title}' 위험이 발생하는지 3명 이상에게 먼저 확인합니다.`
+        test: `실행 전 '${title}' 위험이 발생하는지 최소 단위로 먼저 확인한다.`,
+        sourceUrl,
+        sourceYear: sourceUrl ? new Date().getFullYear() : null
       });
 
       addCaseForm.reset();
@@ -1481,14 +1651,13 @@
       toggleAddBtn.textContent = "사례 추가";
       updateCounts();
       renderDatabase();
-      showToast(`사례 [F${nextNum}]가 추가되었습니다.`);
+      showToast(`사례 [${nextId}]가 추가되었습니다.`);
     });
 
-    // Initial state: load clean report for the default example so screen is rich and immediately clear
     updateCounts();
     renderDatabase();
-    ideaInput.value = "중학생인 내가 프롬프트로 만든 CounterCheck AI를 SNS에 홍보해서 건당 3,000원에 리포트를 팔아보려고 한다.";
-    renderReport(ideaInput.value, findRelevantCases(ideaInput.value, 4));
+    ideaInput.value = "프롬프트로 만든 AI 분석 리포트 서비스를 SNS에 홍보해서 건당 3,000원에 판매하려고 한다.";
+    renderReport(ideaInput.value, findRelevantCases(ideaInput.value, 5), "로컬 색인");
   </script>
 </body>
 </html>
