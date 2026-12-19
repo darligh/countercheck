@@ -45,7 +45,7 @@ exports.handler = async (event) => {
       const cases = JSON.parse(fs.readFileSync(filePath, "utf8"));
       return { statusCode: 200, headers, body: JSON.stringify({ cases }) };
     } catch (err) {
-      return { statusCode: 500, headers, body: JSON.stringify({ error: "사례 DB를 읽지 못했습니다." }) };
+      return { statusCode: 500, headers, body: JSON.stringify({ error: "?��? DB�??��? 못했?�니??" }) };
     }
   }
 
@@ -58,10 +58,10 @@ exports.handler = async (event) => {
     const idea = String(body.idea || "").trim();
 
     if (idea.length < 5) {
-      return { statusCode: 400, headers, body: JSON.stringify({ error: "검증할 계획을 5자 이상 입력해 주세요." }) };
+      return { statusCode: 400, headers, body: JSON.stringify({ error: "검증할 계획??5???�상 ?�력??주세??" }) };
     }
     if (idea.length > 1200) {
-      return { statusCode: 400, headers, body: JSON.stringify({ error: "입력은 1,200자 이내로 줄여 주세요." }) };
+      return { statusCode: 400, headers, body: JSON.stringify({ error: "?�력?� 1,200???�내�?줄여 주세??" }) };
     }
 
     const filePath = path.join(process.cwd(), "data", "failures.json");
@@ -83,10 +83,10 @@ exports.handler = async (event) => {
       };
     }
 
-    const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+    const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
 
-    // 1단계: 사서 역할 (실시간 웹 검색으로 반대 근거 + 실제 URL 수집)
+    // 1?�계: ?�서 ??�� (?�시�???검?�으�?반�? 근거 + ?�제 URL ?�집)
     let webEvidenceText = "";
     let webSources = [];
     try {
@@ -100,7 +100,7 @@ exports.handler = async (event) => {
               role: "user",
               parts: [
                 {
-                  text: `다음 계획의 실제 실패 사례, 무료 대체재, 경쟁 서비스, 현실적 제약(약관·시장·비용·수요)을 반대 근거 중심으로 3~5개 찾아 핵심 사실만 짧게 정리해 줘.\n계획: ${idea}`
+                  text: `?�음 계획???�제 ?�패 ?��?, 무료 ?�체재, 경쟁 ?�비?? ?�실???�약(?��?·?�장·비용·?�요)??반�? 근거 중심?�로 3~5�?찾아 ?�심 ?�실�?짧게 ?�리??�?\n계획: ${idea}`
                 }
               ]
             }
@@ -124,7 +124,7 @@ exports.handler = async (event) => {
         );
       }
     } catch (_) {
-      // 웹 검색이 실패해도 내부 DB 기준으로 2단계 계속 진행
+      // ??검?�이 ?�패?�도 ?��? DB 기�??�로 2?�계 계속 진행
     }
 
     const internalEvidence =
@@ -132,66 +132,66 @@ exports.handler = async (event) => {
         ? matchedCases
             .map(
               (c) =>
-                `[${c.id}] (${c.category || c.axis || "일반"}, ${c.sourceUrl ? "외부 출처 있음" : "내부 기준"}) ${c.title}: ${c.summary} (교훈: ${c.lesson})`
+                `[${c.id}] (${c.category || c.axis || "?�반"}, ${c.sourceUrl ? "?��? 출처 ?�음" : "?��? 기�?"}) ${c.title}: ${c.summary} (교훈: ${c.lesson})`
             )
             .join("\n")
-        : "일치하는 내부 실패 사례 없음";
+        : "?�치?�는 ?��? ?�패 ?��? ?�음";
 
     const webRefList =
       webSources.length > 0
         ? webSources.map((w, i) => `[W${i + 1}] ${w.title} (${w.url})`).join("\n")
-        : "실시간 웹 출처 없음";
+        : "?�시�???출처 ?�음";
 
-    const systemPrompt = `너는 실행 전 반대 근거와 실패 가능성을 검증하는 전문 분석 도구 'CounterCheck'다.
+    const systemPrompt = `?�는 ?�행 ??반�? 근거?� ?�패 가?�성??검증하???�문 분석 ?�구 'CounterCheck'??
 
-[분석 원칙]
-- 인사, 응원, 위로, 감정 표현, 역할극 말투를 절대 쓰지 않는다.
-- 장점·칭찬·낙관적 전망을 쓰지 않는다.
-- 제공된 [내부 실패 사례]는 [F001] 형태로, [웹 출처 목록]은 [W1] 형태로 정확히 인용한다.
-- 근거가 없는 주장에는 반드시 evidenceType을 "미확인"으로 표시하고 추측을 사실처럼 쓰지 않는다.
-- Pre-Mortem(사전 부검)은 "6개월 뒤 이 계획이 이미 실패했다"고 가정하고 가장 현실적인 붕괴 시나리오를 쓴다.
-- 반증 조건(Kill Criteria)은 애매한 표현 대신 반드시 숫자·기한이 들어간 중단 기준으로 작성한다.
-- 반드시 아래 JSON 형식으로만 응답한다.
+[분석 ?�칙]
+- ?�사, ?�원, ?�로, 감정 ?�현, ??���?말투�??��? ?��? ?�는??
+- ?�점·�?��·?��????�망???��? ?�는??
+- ?�공??[?��? ?�패 ?��?]??[F001] ?�태�? [??출처 목록]?� [W1] ?�태�??�확???�용?�다.
+- 근거가 ?�는 주장?�는 반드??evidenceType??"미확???�로 ?�시?�고 추측???�실처럼 ?��? ?�는??
+- Pre-Mortem(?�전 부검)?� "6개월 ????계획???��? ?�패?�다"�?가?�하�?가???�실?�인 붕괴 ?�나리오�??�다.
+- 반증 조건(Kill Criteria)?� ?�매???�현 ?�??반드???�자·기한???�어�?중단 기�??�로 ?�성?�다.
+- 반드???�래 JSON ?�식?�로�??�답?�다.
 
 {
-  "verdict": "보류 권고" | "조건부 수정" | "근거 부족",
-  "verdictReason": "1~2문장 요약 근거",
+  "verdict": "보류 권고" | "조건부 ?�정" | "근거 부�?,
+  "verdictReason": "1~2문장 ?�약 근거",
   "preMortem": {
-    "headline": "실패 시나리오 한 줄 제목",
-    "narrative": "6개월 뒤 실패했다고 가정했을 때의 구체적 인과관계 (2~3문장)"
+    "headline": "?�패 ?�나리오 ??�??�목",
+    "narrative": "6개월 ???�패?�다�?가?�했???�의 구체???�과관�?(2~3문장)"
   },
   "assumptions": [
     {
-      "claim": "이 계획이 성공하려면 참이어야 하는 핵심 가정",
+      "claim": "??계획???�공?�려�?참이?�야 ?�는 ?�심 가??,
       "impact": "high" | "med" | "low",
       "uncertainty": "high" | "med" | "low",
-      "evidenceType": "외부 출처" | "내부 기준" | "미확인",
-      "refId": "F001 또는 W1 또는 빈 문자열"
+      "evidenceType": "?��? 출처" | "?��? 기�?" | "미확??,
+      "refId": "F001 ?�는 W1 ?�는 �?문자??
     }
   ],
   "findings": [
     {
-      "id": "F001 또는 W1 또는 빈 문자열",
-      "axis": "수요·시장" | "제품·기술" | "수익·운영",
-      "title": "반대 근거 제목",
+      "id": "F001 ?�는 W1 ?�는 �?문자??,
+      "axis": "?�요·?�장" | "?�품·기술" | "?�익·?�영",
+      "title": "반�? 근거 ?�목",
       "severity": "high" | "med" | "low",
-      "evidenceType": "외부 출처" | "내부 기준" | "미확인",
-      "detail": "구체적 실패 메커니즘과 근거"
+      "evidenceType": "?��? 출처" | "?��? 기�?" | "미확??,
+      "detail": "구체???�패 메커?�즘�?근거"
     }
   ],
   "firstBreak": {
-    "id": "F001 또는 W1 또는 빈 문자열",
-    "title": "가장 먼저 무너질 지점",
-    "detail": "무너지는 순서와 최소 수정 기준"
+    "id": "F001 ?�는 W1 ?�는 �?문자??,
+    "title": "가??먼�? 무너�?지??,
+    "detail": "무너지???�서?� 최소 ?�정 기�?"
   },
   "killCriteria": [
     {
-      "metric": "측정할 지표",
-      "threshold": "이 숫자 미만/초과면 중단 (예: 유효 신청 3건 미만)",
-      "window": "측정 기한 (예: 48시간)"
+      "metric": "측정??지??,
+      "threshold": "???�자 미만/초과�?중단 (?? ?�효 ?�청 3�?미만)",
+      "window": "측정 기한 (?? 48?�간)"
     }
   ],
-  "experiment": "1~3일 안에 최소 비용으로 핵심 가정을 반증해 보는 실험 1가지"
+  "experiment": "1~3???�에 최소 비용?�로 ?�심 가?�을 반증??보는 ?�험 1가지"
 }`;
 
     const summaryRes = await fetch(endpoint, {
@@ -205,7 +205,7 @@ exports.handler = async (event) => {
             role: "user",
             parts: [
               {
-                text: `[검증 대상 계획]\n${idea}\n\n[내부 실패 사례]\n${internalEvidence}\n\n[웹 출처 목록]\n${webRefList}\n\n[실시간 웹 검색 근거]\n${webEvidenceText || "웹 검색 결과 없음"}`
+                text: `[검�??�??계획]\n${idea}\n\n[?��? ?�패 ?��?]\n${internalEvidence}\n\n[??출처 목록]\n${webRefList}\n\n[?�시�???검??근거]\n${webEvidenceText || "??검??결과 ?�음"}`
               }
             ]
           }
@@ -256,6 +256,6 @@ exports.handler = async (event) => {
       })
     };
   } catch (err) {
-    return { statusCode: 500, headers, body: JSON.stringify({ error: "서버 처리 중 오류가 발생했습니다." }) };
+    return { statusCode: 500, headers, body: JSON.stringify({ error: "?�버 처리 �??�류가 발생?�습?�다." }) };
   }
 };
