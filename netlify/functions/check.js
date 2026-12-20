@@ -409,8 +409,8 @@ exports.handler = async (event) => {
     if (idea.length < 10) {
       return { statusCode: 400, headers, body: JSON.stringify({ error: "검증할 계획을 10자 이상 구체적으로 입력해 주세요." }) };
     }
-    if (idea.length > 4000) {
-      return { statusCode: 400, headers, body: JSON.stringify({ error: "입력은 4,000자 이내로 줄여 주세요." }) };
+    if (idea.length > 12000) {
+      return { statusCode: 400, headers, body: JSON.stringify({ error: "입력은 12,000자 이내로 줄여 주세요." }) };
     }
 
     const filePath = path.join(process.cwd(), "data", "failures.json");

@@ -286,6 +286,55 @@
       line-height: 1.65;
     }
     .counter-list li + li { margin-top: 6px; }
+  
+    .search-box.drag-over {
+      border-color: var(--ink);
+      background: #F4F4EF;
+    }
+    .form-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .attach-btn {
+      appearance: none;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--ink-secondary);
+      font-family: inherit;
+      font-size: 12.5px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .attach-btn:hover { border-color: var(--ink-muted); color: var(--ink); }
+    .file-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 8px 0 0;
+      padding: 7px 10px;
+      background: #F7F7F3;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+    }
+    .file-bar.visible { display: flex; }
+    .file-remove-btn {
+      appearance: none;
+      background: none;
+      border: none;
+      color: var(--ink-muted);
+      font-size: 12px;
+      cursor: pointer;
+      text-decoration: underline;
+      padding: 0;
+    }
+    .file-remove-btn:hover { color: var(--ink); }
   </style>
 </head>
 <body>
@@ -313,12 +362,20 @@
         <label for="ideaInput" style="position:absolute;left:-9999px;">검증할 계획</label>
         <textarea
           id="ideaInput"
-          class="search-textarea" maxlength="4000"
+          class="search-textarea" maxlength="12000"
           placeholder="검증할 제품·서비스·실행 계획을 구체적으로 입력해 주세요."
         ></textarea>
         <div class="form-footer">
-          <span class="form-note">칭찬·낙관론 없이 근거 등급과 중단 기준만 출력합니다.</span>
+          <div class="form-actions">
+            <input type="file" id="fileInput" accept=".txt,.md,.csv,.json,.pdf,.docx" style="display:none;" />
+            <button type="button" class="attach-btn" id="attachBtn">파일 첨부</button>
+            <span class="form-note">칭찬·낙관론 없이 근거 등급과 중단 기준만 출력합니다.</span>
+          </div>
           <button type="submit" class="submit-btn" id="submitBtn">근거 검색 및 검증</button>
+        </div>
+        <div class="file-bar" id="fileBar">
+          <span id="fileMeta" class="mono"></span>
+          <button type="button" class="file-remove-btn" id="fileRemoveBtn">제거</button>
         </div>
       </form>
 
@@ -1036,8 +1093,8 @@
         errorMsg.style.display = "block";
         return;
       }
-      if (idea.length > 4000) {
-        errorMsg.textContent = `입력이 ${idea.length.toLocaleString()}자입니다. 4,000자 이내로 줄여 주세요.`;
+      if (idea.length > 12000) {
+        errorMsg.textContent = `입력이 ${idea.length.toLocaleString()}자입니다. 12,000자 이내로 줄여 주세요.`;
         errorMsg.style.display = "block";
         return;
       }
@@ -1151,6 +1208,140 @@
     const initMatches = findRelevantCases(ideaInput.value, 6);
     renderDossier(ideaInput.value, initMatches, buildLocalDossier(initMatches, "product"), "로컬 색인", failureCases.length, [], null, "product");
     loadServerCases();
+
+    const MAX_FILE_BYTES = 10 * 1024 * 1024;
+    const MAX_INPUT_CHARS = 12000;
+    const fileInput = document.getElementById("fileInput");
+    const attachBtn = document.getElementById("attachBtn");
+    const fileBar = document.getElementById("fileBar");
+    const fileMeta = document.getElementById("fileMeta");
+    const fileRemoveBtn = document.getElementById("fileRemoveBtn");
+
+    function loadScriptOnce(src) {
+      return new Promise((resolve, reject) => {
+        const existing = document.querySelector(`script[src="${src}"]`);
+        if (existing) { resolve(); return; }
+        const s = document.createElement("script");
+        s.src = src;
+        s.async = true;
+        s.onload = () => resolve();
+        s.onerror = () => reject(new Error("파서 라이브러리를 불러오지 못했습니다. 네트워크 연결을 확인해 주세요."));
+        document.head.appendChild(s);
+      });
+    }
+
+    async function extractPdfText(file) {
+      const pdfUrl = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+      await loadScriptOnce(pdfUrl);
+      const pdfjsLib = window.pdfjsLib;
+      if (!pdfjsLib) throw new Error("PDF 파서 초기화에 실패했습니다.");
+      pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+      const ab = await file.arrayBuffer();
+      const doc = await pdfjsLib.getDocument({ data: ab }).promise;
+      const pageCount = Math.min(doc.numPages, 30);
+      const pages = [];
+      for (let i = 1; i <= pageCount; i += 1) {
+        const page = await doc.getPage(i);
+        const content = await page.getTextContent();
+        pages.push(content.items.map((it) => it.str || "").join(" "));
+      }
+      return pages.join("\n\n").trim();
+    }
+
+    async function extractDocxText(file) {
+      const mammothUrl = "https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js";
+      await loadScriptOnce(mammothUrl);
+      if (!window.mammoth) throw new Error("DOCX 파서 초기화에 실패했습니다.");
+      const ab = await file.arrayBuffer();
+      const result = await window.mammoth.extractRawText({ arrayBuffer: ab });
+      return String((result && result.value) || "").trim();
+    }
+
+    async function handleSelectedFile(file) {
+      if (!file) return;
+      errorMsg.style.display = "none";
+      apiNotice.style.display = "none";
+
+      if (file.size > MAX_FILE_BYTES) {
+        errorMsg.textContent = "파일 크기는 10MB 이하만 지원합니다.";
+        errorMsg.style.display = "block";
+        return;
+      }
+
+      const name = file.name || "file";
+      const ext = name.includes(".") ? name.split(".").pop().toLowerCase() : "";
+      attachBtn.disabled = true;
+      attachBtn.textContent = "읽는 중...";
+
+      try {
+        let extracted = "";
+        if (["txt", "md", "csv", "json"].includes(ext)) {
+          extracted = (await file.text()).trim();
+        } else if (ext === "pdf") {
+          extracted = await extractPdfText(file);
+        } else if (ext === "docx") {
+          extracted = await extractDocxText(file);
+        } else {
+          throw new Error("지원 형식: .txt, .md, .csv, .json, .pdf, .docx");
+        }
+
+        if (!extracted) {
+          throw new Error("텍스트를 추출하지 못했습니다. 스캔본 PDF나 빈 파일인지 확인해 주세요.");
+        }
+
+        let notice = "";
+        if (extracted.length > MAX_INPUT_CHARS) {
+          notice = `총 ${extracted.length.toLocaleString()}자 중 앞부분 ${MAX_INPUT_CHARS.toLocaleString()}자를 불러왔습니다. 필요하면 핵심 구간만 남겨 편집하세요.`;
+          extracted = extracted.slice(0, MAX_INPUT_CHARS);
+        }
+
+        ideaInput.value = extracted;
+        fileMeta.textContent = `${name} · ${extracted.length.toLocaleString()}자`;
+        fileBar.classList.add("visible");
+        if (notice) {
+          apiNotice.textContent = notice;
+          apiNotice.style.display = "block";
+        }
+      } catch (err) {
+        errorMsg.textContent = err && err.message ? err.message : "파일을 읽는 중 오류가 발생했습니다.";
+        errorMsg.style.display = "block";
+      } finally {
+        attachBtn.disabled = false;
+        attachBtn.textContent = "파일 첨부";
+        fileInput.value = "";
+      }
+    }
+
+    if (attachBtn && fileInput) {
+      attachBtn.addEventListener("click", () => fileInput.click());
+      fileInput.addEventListener("change", (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (f) handleSelectedFile(f);
+      });
+    }
+    if (fileRemoveBtn) {
+      fileRemoveBtn.addEventListener("click", () => {
+        fileBar.classList.remove("visible");
+        fileMeta.textContent = "";
+        ideaInput.value = "";
+        apiNotice.style.display = "none";
+      });
+    }
+    if (checkForm) {
+      checkForm.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        checkForm.classList.add("drag-over");
+      });
+      checkForm.addEventListener("dragleave", () => {
+        checkForm.classList.remove("drag-over");
+      });
+      checkForm.addEventListener("drop", (e) => {
+        e.preventDefault();
+        checkForm.classList.remove("drag-over");
+        const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (f) handleSelectedFile(f);
+      });
+    }
   </script>
 </body>
 </html>
