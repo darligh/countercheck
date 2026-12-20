@@ -248,6 +248,44 @@
       .axis-col + .axis-col { border-left: none; border-top: 1px solid var(--line); padding-left: 0; }
       .source-score { margin-left: 0; width: 100%; }
     }
+  
+    .strength-line {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--ink-muted);
+      letter-spacing: -0.01em;
+    }
+    .strength-line strong { color: var(--ink); font-weight: 600; }
+    .synthesis-box {
+      margin: 20px 0 22px;
+      padding: 16px 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--ink);
+    }
+    .synthesis-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 8px;
+    }
+    .synthesis-text {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.7;
+      color: var(--ink);
+    }
+    .counter-list {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--ink);
+      font-size: 14px;
+      line-height: 1.65;
+    }
+    .counter-list li + li { margin-top: 6px; }
   </style>
 </head>
 <body>
@@ -255,7 +293,7 @@
     <div class="container header-inner">
       <a href="#view-verify" class="brand" id="brandLink">
         <span class="brand-name">CounterCheck</span>
-        <span class="brand-meta" id="headerCount">색인 사례 20건</span>
+        <span class="brand-meta" id="headerCount">색인 사례 30건</span>
       </a>
       <nav aria-label="주요 메뉴">
         <button type="button" class="nav-btn active" data-view="verify">검증</button>
@@ -331,7 +369,7 @@
   <div class="toast" id="toast" role="status"></div>
 
   <script>
-    const fallbackCases = [{"id": "F001", "category": "수요·시장", "title": "무료 대체재가 있는 단순 AI 포장 서비스", "severity": "high", "tags": ["유료", "ai", "프롬프트", "래핑", "판매", "구독", "리포트", "대본", "생성", "요약", "챗봇", "3,000원"], "summary": "무료 AI에 직접 질문해도 비슷한 결과가 나오면, 화면과 프롬프트만 감싼 유료 서비스는 결제 전환이 거의 일어나지 않는다.", "lesson": "독자 데이터, 자동화된 워크플로, 사람의 검토처럼 무료로 10초 만에 따라 할 수 없는 요소가 하나 이상 있어야 한다.", "precondition": "무료 AI 직접 입력 대비 결과 품질 또는 소요 시간 면에서 뚜렷한 우위가 있어야 한다.", "test": "결제 없이 5명에게 무료로 제공하고, 직접 AI에 물었을 때와 실제로 달랐던 점을 1줄씩 받아 본다.", "sourceTitle": "Why Startups Fail: Top 9 Reasons — CB Insights", "sourceUrl": "https://www.cbinsights.com/research/report/startup-failure-reasons-top/", "sourceYear": 2026}, {"id": "F002", "category": "수요·시장", "title": "지인 호평 기반 수요 오판", "severity": "med", "tags": ["친구", "주변", "지인", "좋다고", "응원", "칭찬", "출시", "아이디어", "반응", "인터뷰", "설문"], "summary": "가까운 사람의 긍정적인 평가와 실제 비용·시간을 지불하는 행동은 전혀 다른 신호다.", "lesson": "수요는 칭찬이나 좋아요가 아니라 사전 신청 수, 재방문율, 첫 결제 횟수로만 판정한다.", "precondition": "응답자가 실제 타깃 사용자와 일치하며 기존 방식을 바꿀 만한 불편을 겪고 있어야 한다.", "test": "지인이 없는 채널 1곳에 한 줄 설명과 신청 링크만 올려 클릭·전환율을 측정한다.", "sourceTitle": "Book review of The Mom Test — Thøger Kappel", "sourceUrl": "https://www.thoughtfulcreationeer.com/post/the-mom-test", "sourceYear": 2021}, {"id": "F003", "category": "수익화·운영", "title": "결제·약관·정산 절차의 병목", "severity": "med", "tags": ["결제", "계좌", "송금", "판매", "플랫폼", "수익", "광고", "유료", "정산", "사업자", "약관", "수수료", "pg"], "summary": "온라인 결제 연동·정산 과정에서 본인 인증, 약관 심사, 사업자 요건에 막혀 출시가 지연되거나 중단되는 경우가 많다.", "lesson": "수익화 연동 전 정산·약관 조건을 먼저 확인하고, 무료 테스트로 수요를 선검증한다.", "precondition": "선택한 결제·정산 수단이 이용약관과 심사 요건 안에서 문제없이 작동해야 한다.", "test": "결제 모듈 개발 전 사용할 플랫폼의 정산 주기·수수료·심사 기준을 문서로 확인한다.", "sourceTitle": "", "sourceUrl": "", "sourceYear": null}, {"id": "F004", "category": "유입·콘텐츠", "title": "초기 유입 채널 부재", "severity": "high", "tags": ["홍보", "sns", "커뮤니티", "웹", "사이트", "방문자", "유입", "마케팅", "노출", "공유", "출시"], "summary": "서비스를 올려도 첫 방문자 50~100명을 데려올 구체적 채널과 문구가 없으면 개선할 데이터 자체가 쌓이지 않는다.", "lesson": "만들기 전에 '어디에 어떤 한 줄 문구로 노출할지'를 먼저 확정하고 반응을 본다.", "precondition": "타깃 사용자가 실제로 모여 있는 채널에 반복 노출할 수 있는 경로가 있어야 한다.", "test": "사이트 완성 전 SNS·커뮤니티 1곳에 요약 설명만 올려 댓글·질문 수를 확인한다.", "sourceTitle": "Do Things that Don't Scale — Paul Graham", "sourceUrl": "https://www.paulgraham.com/ds.html", "sourceYear": null}, {"id": "F005", "category": "실행·지속성", "title": "검증 전 장비·유료 툴 선지출", "severity": "high", "tags": ["장비", "구매", "비싼", "마이크", "카메라", "유료툴", "구독", "도메인", "투자", "돈", "유튜브", "시작"], "summary": "꾸준히 실행할지 확인하기도 전에 장비나 유료 구독부터 결제하면, 흥미가 식었을 때 매몰 비용만 남는다.", "lesson": "현재 가진 기기와 무료 티어만으로 최소 10회 이상 반복 제작한 뒤 업그레이드를 결정한다.", "precondition": "초기 1~2개월 동안 주 2회 이상 꾸준히 결과물을 만들 수 있는 시간과 의지가 있어야 한다.", "test": "구매를 보류하고 지금 가진 기기와 무료 도구로 결과물 3개를 먼저 완성해 올린다.", "sourceTitle": "", "sourceUrl": "", "sourceYear": null}, {"id": "F006", "category": "제품·기술", "title": "무료 API 한도 소진 및 남용 위험", "severity": "med", "tags": ["api", "무료", "netlify", "vercel", "웹", "사이트", "ai", "트래픽", "봇", "한도", "요금", "과금", "공개"], "summary": "요청 제한 없는 공개 링크는 반복 클릭이나 봇 접근으로 무료 한도가 빠르게 고갈된다.", "lesson": "초기에는 입력 길이 제한, 비공개 링크, 접근 코드, 요청 횟수 제한 중 최소 1개를 기본으로 둔다.", "precondition": "예상 요청 수가 무료 API 일일 한도 안에서 통제 가능해야 한다.", "test": "서버리스 함수에 최대 글자 수 제한과 간단한 테스트용 접근 코드를 먼저 넣는다.", "sourceTitle": "", "sourceUrl": "", "sourceYear": null}, {"id": "F007", "category": "수익화·운영", "title": "초기 소규모 광고 수익의 비효율", "severity": "med", "tags": ["광고", "애드센스", "수익", "웹", "사이트", "방문자", "블로그", "유튜브", "조회수", "트래픽"], "summary": "일일 방문자가 적은 초기 단계에서는 광고 수익이 거의 발생하지 않아 운영 동기만 떨어진다.", "lesson": "초기 목표는 광고 수익이 아니라 재방문율과 실제 사용자의 반복 활용 여부여야 한다.", "precondition": "지속적인 검색·공유 유입으로 월 수만 회 이상의 안정적 트래픽이 발생해야 한다.", "test": "광고 삽입을 보류하고, 1주일 안에 같은 사용자가 2번 이상 다시 찾는 기능인지 먼저 확인한다.", "sourceTitle": "", "sourceUrl": "", "sourceYear": null}, {"id": "F008", "category": "수요·시장", "title": "근거·샘플 없는 익명 신뢰 장벽", "severity": "low", "tags": ["판매", "리포트", "검증", "sns", "상담", "컨설팅", "분석", "추천", "신뢰", "익명", "샘플", "포트폴리오"], "summary": "이전 결과물 샘플이나 판단 기준이 없는 익명 서비스는 사용자가 시간을 들여 읽거나 돈을 내기 어렵다.", "lesson": "로그인이나 결제 전에도 눌러 볼 수 있는 실제 샘플 2~3개와 판정 기준을 첫 화면에 공개한다.", "precondition": "방문자가 5초 안에 결과물의 수준과 근거 출처를 확인할 수 있어야 한다.", "test": "첫 화면 상단에 바로 열어 볼 수 있는 실제 분석 샘플 3건을 배치한다.", "sourceTitle": "", "sourceUrl": "", "sourceYear": null}, {"id": "F009", "category": "제품·기술", "title": "핵심 기능 전 과도한 기능 확장(스코프 폭발)", "severity": "high", "tags": ["기능", "추가", "개발", "웹", "앱", "만들기", "완벽", "디자인", "리뉴얼", "로그인", "데이터베이스", "출시"], "summary": "첫 사용자도 없는데 로그인·마이페이지·결제·알림을 다 만들다가 지쳐서 출시 전에 중단한다.", "lesson": "핵심 가치 1가지만 작동하는 최소 버전(MVP)을 3일 안에 먼저 공개한다.", "precondition": "핵심 기능 1개만 있어도 사용자가 원하는 결과를 즉시 얻을 수 있어야 한다.", "test": "지금 만들 기능 목록에서 '없으면 아예 작동 안 하는 것' 1개만 남기고 나머지는 보류한다.", "sourceTitle": "Post-mortem on three side projects — Reddit r/SideProject", "sourceUrl": "https://www.reddit.com/r/SideProject/comments/1w0zpyp/postmortem_on_three_side_projects_that_went/", "sourceYear": 2026}, {"id": "F010", "category": "수요·시장", "title": "너무 넓은 타깃과 모호한 한 줄 설명", "severity": "high", "tags": ["타깃", "모두", "누구나", "전체", "아이디어", "서비스", "소개", "포지셔닝", "차별화", "브랜드"], "summary": "'누구나 쓸 수 있는 편리한 서비스'는 아무도 자기 문제로 느끼지 않아 클릭하지 않는다.", "lesson": "'언제, 어떤 상황에 처한, 누구를 위한 도구'인지 한 문장으로 좁혀야 한다.", "precondition": "타깃 사용자가 설명을 보고 3초 안에 '내 이야기네'라고 느낄 수 있어야 한다.", "test": "대상 범위를 지금보다 10분의 1로 좁힌 문장을 지인 3명에게 보여 주고 이해되는지 확인한다.", "sourceTitle": "Why Startups Fail: Top 9 Reasons — CB Insights", "sourceUrl": "https://www.cbinsights.com/research/report/startup-failure-reasons-top/", "sourceYear": 2026}, {"id": "F011", "category": "제품·기술", "title": "단순 정보 부족으로 인한 빈 결과(Cold Start)", "severity": "med", "tags": ["db", "데이터", "검색", "커뮤니티", "플랫폼", "리뷰", "빈화면", "콘텐츠", "매칭", "초기"], "summary": "검색형·커뮤니티형 서비스는 초기 데이터가 비어 있으면 첫 방문자가 바로 이탈해 영원히 채워지지 않는다.", "lesson": "사용자가 오기 전에 운영자가 직접 고품질 초기 데이터 20~50건을 먼저 채워 둔다.", "precondition": "첫 방문자가 아무것도 안 입력해도 볼 만한 결과나 예시가 즉시 보여야 한다.", "test": "빈 상태 화면 대신 예시 데이터 3개와 실제 색인 데이터 최소 20건을 먼저 넣어 둔다.", "sourceTitle": "", "sourceUrl": "", "sourceYear": null}, {"id": "F012", "category": "제품·기술", "title": "API 키 노출 및 보안 실수", "severity": "high", "tags": ["api", "키", "보안", "깃허브", "github", "프론트엔드", "html", "js", "노출", "환경변수", "해킹", "과금"], "summary": "API 키를 HTML/JS 코드나 공개 GitHub 저장소에 실수로 올리면 몇 분 만에 도용될 수 있다.", "lesson": "키는 반드시 환경 변수와 서버리스 함수 뒤에만 두고, 저장소는 필요 시 비공개로 설정한다.", "precondition": "외부 API 호출이 클라이언트 코드가 아니라 서버 측 함수에서만 실행되어야 한다.", "test": "배포된 사이트에서 개발자 도구(Source)를 열어 API 키 문자열이 검색되지 않는지 확인한다.", "sourceTitle": "GitHub found 39M secret leaks in 2024 — GitHub Blog", "sourceUrl": "https://blog.github.com/security/application-security/next-evolution-github-advanced-security/", "sourceYear": 2025}, {"id": "F013", "category": "유입·콘텐츠", "title": "초반 1~2주 반응 없음에 의한 조기 포기", "severity": "med", "tags": ["유튜브", "쇼츠", "릴스", "틱톡", "블로그", "sns", "조회수", "구독자", "포기", "초반", "알고리즘"], "summary": "콘텐츠·검색 기반 프로젝트는 초기 수 주간 반응이 거의 없는 구간이 당연한데, 이를 실패로 단정하고 멈춘다.", "lesson": "조회수 대신 '업로드 횟수'와 '매번 고친 가설 1가지'를 초기 성과 기준으로 삼는다.", "precondition": "최소 4주간 결과를 크게 기대하지 않고 꾸준히 올릴 수 있는 제작 속도가 확보되어야 한다.", "test": "처음 10개는 조회수 목표를 지우고, 1개당 1가지(제목/썸네일/도입부)만 바꿔 올려 본다.", "sourceTitle": "", "sourceUrl": "", "sourceYear": null}, {"id": "F014", "category": "유입·콘텐츠", "title": "남과 똑같은 템플릿·AI 복붙 콘텐츠", "severity": "high", "tags": ["노션", "템플릿", "굿노트", "플래너", "ai", "블로그", "쇼츠", "대본", "복사", "중복", "뻔한"], "summary": "이미 무료로 수백 개가 풀려 있는 비슷한 템플릿이나 AI 복붙 글은 저장도, 공유도, 결제도 일어나지 않는다.", "lesson": "내가 직접 써 보고 겪은 구체적 상황·실수·개선 흔적이 들어가야 대체 불가능해진다.", "precondition": "기존 인기 무료 자료 5개를 봤을 때 한눈에 구별되는 차별 포인트가 있어야 한다.", "test": "경쟁 무료 자료 3개를 찾아, '내 결과물에만 있는 요소'를 1문장으로 적어 본다.", "sourceTitle": "", "sourceUrl": "", "sourceYear": null}, {"id": "F015", "category": "수익화·운영", "title": "원가·수수료·시간 대비 마진 계산 누락", "severity": "med", "tags": ["가격", "원가", "수수료", "마진", "순수익", "시간", "주문", "제작", "핸드메이드", "커미션", "외주"], "summary": "한 건당 들어가는 시간과 수수료·재료비를 빼고 가격을 정하면, 많이 팔릴수록 오히려 지치고 손해가 난다.", "lesson": "판매 전에 '1건 처리에 걸리는 시간'과 '수수료·변동비 제외 순수익'을 먼저 계산한다.", "precondition": "주문이 10건 한꺼번에 들어와도 감당 가능한 시간 단가와 재고 구조여야 한다.", "test": "실제 1건을 처음부터 끝까지 처리해 스톱워치로 걸린 시간을 재고 시간당 수익을 계산한다.", "sourceTitle": "", "sourceUrl": "", "sourceYear": null}, {"id": "F016", "category": "실행·지속성", "title": "운영 일정·리소스 충돌로 인한 중단", "severity": "med", "tags": ["일정", "시간", "유지보수", "중단", "운영", "리소스", "업무", "방치", "자동화", "혼자"], "summary": "초기 여력이 많을 때 무리하게 유지 비용이 큰 구조로 벌여 놓으면, 본업이 바빠지는 시기에 서비스가 방치된다.", "lesson": "가장 바쁜 주에도 주 1~2시간 안에 유지 가능한 자동화·비동기 구조로 범위를 제한한다.", "precondition": "1주일 동안 직접 손대지 않아도 핵심 기능과 응답이 정상 작동하는 구조여야 한다.", "test": "반복 수작업이 필요한 단계를 나열하고 자동화 또는 생략 가능한 항목을 분리한다.", "sourceTitle": "", "sourceUrl": "", "sourceYear": null}, {"id": "F017", "category": "수익화·운영", "title": "저작권·약관 위반으로 인한 계정 정지 및 삭제", "severity": "high", "tags": ["저작권", "이미지", "캐릭터", "폰트", "음원", "노래", "크롤링", "스크래핑", "약관", "정지", "삭제", "무단"], "summary": "유명 캐릭터·유료 폰트·음원이나 무단 크롤링 데이터를 써서 팔면 경고 없이 계정 정지·삭제가 일어난다.", "lesson": "직접 만든 자료, 공공 데이터, 상업적 이용이 명확히 허용된 무료 라이선스만 사용한다.", "precondition": "사용하는 모든 이미지·폰트·음원·데이터의 상업적 이용 허용 여부를 확인할 수 있어야 한다.", "test": "핵심 자료마다 출처 URL과 라이선스 조건을 한 줄씩 기록해 둔다.", "sourceTitle": "", "sourceUrl": "", "sourceYear": null}, {"id": "F018", "category": "제품·기술", "title": "모바일 화면·속도 무시로 인한 즉시 이탈", "severity": "low", "tags": ["모바일", "스마트폰", "반응형", "웹", "사이트", "디자인", "로딩", "속도", "ui", "깨짐"], "summary": "SNS에서 유입되는 방문자의 대부분은 스마트폰으로 여는데, PC 기준으로만 만들면 글자가 깨져 바로 나간다.", "lesson": "배포 전에 반드시 스마트폰 폭(360~390px)에서 입력·버튼·표가 편하게 눌리는지 확인한다.", "precondition": "가로 스크롤 없이 한 손으로 입력하고 결과를 읽을 수 있어야 한다.", "test": "내 스마트폰으로 배포 URL을 열어 첫 입력부터 결과 복사까지 직접 해 본다.", "sourceTitle": "", "sourceUrl": "", "sourceYear": null}, {"id": "F019", "category": "수요·시장", "title": "한 번 쓰고 다시 올 이유가 없는 일회성 구조", "severity": "med", "tags": ["재방문", "리텐션", "일회성", "구독", "유지", "웹", "앱", "테스트", "심리테스트", "유행"], "summary": "신기해서 한 번 눌러 보고 끝나는 도구는 계속 새 방문자를 데려와야 해서 유지 비용이 커진다.", "lesson": "기록이 쌓이거나, DB가 늘어나거나, 새로운 결정을 내릴 때마다 다시 찾게 만드는 고리를 붙인다.", "precondition": "사용자가 같은 문제를 1~4주 안에 다시 겪거나 이전 결과를 참고할 이유가 있어야 한다.", "test": "첫 사용자 3명에게 '언제 다시 이 사이트를 열 것 같냐'고 구체적 시점을 물어본다.", "sourceTitle": "", "sourceUrl": "", "sourceYear": null}, {"id": "F020", "category": "실행·지속성", "title": "가설 없이 결과물만 계속 수정하는 완벽주의 루프", "severity": "low", "tags": ["수정", "완벽주의", "디자인", "색상", "로고", "이름", "고민", "미루기", "피드백", "실행"], "summary": "이름·색깔·레이아웃을 혼자 계속 바꾸느라 정작 실제 사용자에게 한 번도 안 보여 준다.", "lesson": "디자인 수정은 사용자 피드백에서 실제로 막힌 부분이 확인된 뒤에만 진행한다.", "precondition": "현재 버전으로 사용자 3명 이상에게 테스트할 수 있는 최소 상태가 갖춰져 있어야 한다.", "test": "디자인 수정을 48시간 멈추고, 지금 버전 링크를 실제 타깃 3명에게 먼저 보내 반응을 기록한다.", "sourceTitle": "", "sourceUrl": "", "sourceYear": null}];
+    const fallbackCases = [{"id": "F001", "category": "수요·시장", "title": "무료 대체재가 있는 단순 AI 포장 서비스", "severity": "high", "tags": ["유료", "ai", "프롬프트", "래핑", "판매", "구독", "리포트", "대본", "생성", "요약", "챗봇", "3,000원"], "summary": "무료 AI에 직접 질문해도 비슷한 결과가 나오면, 화면과 프롬프트만 감싼 유료 서비스는 결제 전환이 거의 일어나지 않는다.", "lesson": "독자 데이터, 자동화된 워크플로, 사람의 검토처럼 무료로 10초 만에 따라 할 수 없는 요소가 하나 이상 있어야 한다.", "precondition": "무료 AI 직접 입력 대비 결과 품질 또는 소요 시간 면에서 뚜렷한 우위가 있어야 한다.", "test": "결제 없이 5명에게 무료로 제공하고, 직접 AI에 물었을 때와 실제로 달랐던 점을 1줄씩 받아 본다.", "sourceTitle": "Why Startups Fail: Top 9 Reasons — CB Insights", "sourceUrl": "https://www.cbinsights.com/research/report/startup-failure-reasons-top/", "sourceYear": 2026, "sampleNote": "CB Insights VC 투자 스타트업 폐업 431건 분석(2023 이후)"}, {"id": "F002", "category": "수요·시장", "title": "지인 호평 기반 수요 오판", "severity": "med", "tags": ["친구", "주변", "지인", "좋다고", "응원", "칭찬", "출시", "아이디어", "반응", "인터뷰", "설문"], "summary": "가까운 사람의 긍정적인 평가와 실제 비용·시간을 지불하는 행동은 전혀 다른 신호다.", "lesson": "수요는 칭찬이나 좋아요가 아니라 사전 신청 수, 재방문율, 첫 결제 횟수로만 판정한다.", "precondition": "응답자가 실제 타깃 사용자와 일치하며 기존 방식을 바꿀 만한 불편을 겪고 있어야 한다.", "test": "지인이 없는 채널 1곳에 한 줄 설명과 신청 링크만 올려 클릭·전환율을 측정한다.", "sourceTitle": "Book review of The Mom Test — Thøger Kappel", "sourceUrl": "https://www.thoughtfulcreationeer.com/post/the-mom-test", "sourceYear": 2021, "sampleNote": "The Mom Test 고객 인터뷰 오류 분석"}, {"id": "F003", "category": "수익화·운영", "title": "결제·약관·정산 절차의 병목", "severity": "med", "tags": ["결제", "계좌", "송금", "판매", "플랫폼", "수익", "광고", "유료", "정산", "사업자", "약관", "수수료", "pg"], "summary": "온라인 결제 연동·정산 과정에서 본인 인증, 약관 심사, 사업자 요건에 막혀 출시가 지연되거나 중단되는 경우가 많다.", "lesson": "수익화 연동 전 정산·약관 조건을 먼저 확인하고, 무료 테스트로 수요를 선검증한다.", "precondition": "선택한 결제·정산 수단이 이용약관과 심사 요건 안에서 문제없이 작동해야 한다.", "test": "결제 모듈 개발 전 사용할 플랫폼의 정산 주기·수수료·심사 기준을 문서로 확인한다.", "sourceTitle": "Cart Abandonment Rate: 50 Statistics — Baymard Institute", "sourceUrl": "https://baymard.com/blog/cart-abandonment-rate", "sourceYear": 2026, "sampleNote": "글로벌 50개 연구 평균 결제 이탈률 70.22%"}, {"id": "F004", "category": "유입·콘텐츠", "title": "초기 유입 채널 부재", "severity": "high", "tags": ["홍보", "sns", "커뮤니티", "웹", "사이트", "방문자", "유입", "마케팅", "노출", "공유", "출시"], "summary": "서비스를 올려도 첫 방문자 50~100명을 데려올 구체적 채널과 문구가 없으면 개선할 데이터 자체가 쌓이지 않는다.", "lesson": "만들기 전에 '어디에 어떤 한 줄 문구로 노출할지'를 먼저 확정하고 반응을 본다.", "precondition": "타깃 사용자가 실제로 모여 있는 채널에 반복 노출할 수 있는 경로가 있어야 한다.", "test": "사이트 완성 전 SNS·커뮤니티 1곳에 요약 설명만 올려 댓글·질문 수를 확인한다.", "sourceTitle": "Do Things that Don't Scale — Paul Graham", "sourceUrl": "https://www.paulgraham.com/ds.html", "sourceYear": null, "sampleNote": "초기 스타트업 수동 획득 사례 에세이"}, {"id": "F005", "category": "실행·지속성", "title": "검증 전 장비·유료 툴 선지출", "severity": "high", "tags": ["장비", "구매", "비싼", "마이크", "카메라", "유료툴", "구독", "도메인", "투자", "돈", "유튜브", "시작"], "summary": "꾸준히 실행할지 확인하기도 전에 장비나 유료 구독부터 결제하면, 흥미가 식었을 때 매몰 비용만 남는다.", "lesson": "현재 가진 기기와 무료 티어만으로 최소 10회 이상 반복 제작한 뒤 업그레이드를 결정한다.", "precondition": "초기 1~2개월 동안 주 2회 이상 꾸준히 결과물을 만들 수 있는 시간과 의지가 있어야 한다.", "test": "구매를 보류하고 지금 가진 기기와 무료 도구로 결과물 3개를 먼저 완성해 올린다.", "sourceTitle": "Startup Genome Compass (Premature Scaling) — Steve Blank", "sourceUrl": "https://steveblank.com/2011/08/29/it%E2%80%99s-not-how-big-it-is-%E2%80%93-it%E2%80%99s-how-well-it-performs-the-startup-genome-compass/", "sourceYear": 2011, "sampleNote": "스타트업 3,200+ 분석 · 74%가 조기 확장으로 실패"}, {"id": "F006", "category": "제품·기술", "title": "무료 API 한도 소진 및 남용 위험", "severity": "med", "tags": ["api", "무료", "netlify", "vercel", "웹", "사이트", "ai", "트래픽", "봇", "한도", "요금", "과금", "공개"], "summary": "요청 제한 없는 공개 링크는 반복 클릭이나 봇 접근으로 무료 한도가 빠르게 고갈된다.", "lesson": "초기에는 입력 길이 제한, 비공개 링크, 접근 코드, 요청 횟수 제한 중 최소 1개를 기본으로 둔다.", "precondition": "예상 요청 수가 무료 API 일일 한도 안에서 통제 가능해야 한다.", "test": "서버리스 함수에 최대 글자 수 제한과 간단한 테스트용 접근 코드를 먼저 넣는다.", "sourceTitle": "OWASP API Security Top 10 (API4:2023 Unrestricted Resource Consumption)", "sourceUrl": "https://api-security.owasp.org/editions/2023/en/0x11-t10/", "sourceYear": 2023, "sampleNote": "OWASP API 보안 표준 2023 에디션"}, {"id": "F007", "category": "수익화·운영", "title": "초기 소규모 광고 수익의 비효율", "severity": "med", "tags": ["광고", "애드센스", "수익", "웹", "사이트", "방문자", "블로그", "유튜브", "조회수", "트래픽"], "summary": "일일 방문자가 적은 초기 단계에서는 광고 수익이 거의 발생하지 않아 운영 동기만 떨어진다.", "lesson": "초기 목표는 광고 수익이 아니라 재방문율과 실제 사용자의 반복 활용 여부여야 한다.", "precondition": "지속적인 검색·공유 유입으로 월 수만 회 이상의 안정적 트래픽이 발생해야 한다.", "test": "광고 삽입을 보류하고, 1주일 안에 같은 사용자가 2번 이상 다시 찾는 기능인지 먼저 확인한다.", "sourceTitle": "", "sourceUrl": "", "sourceYear": null, "sampleNote": "실무 운영·사전 검증 체크리스트 기준"}, {"id": "F008", "category": "수요·시장", "title": "근거·샘플 없는 익명 신뢰 장벽", "severity": "low", "tags": ["판매", "리포트", "검증", "sns", "상담", "컨설팅", "분석", "추천", "신뢰", "익명", "샘플", "포트폴리오"], "summary": "이전 결과물 샘플이나 판단 기준이 없는 익명 서비스는 사용자가 시간을 들여 읽거나 돈을 내기 어렵다.", "lesson": "로그인이나 결제 전에도 눌러 볼 수 있는 실제 샘플 2~3개와 판정 기준을 첫 화면에 공개한다.", "precondition": "방문자가 5초 안에 결과물의 수준과 근거 출처를 확인할 수 있어야 한다.", "test": "첫 화면 상단에 바로 열어 볼 수 있는 실제 분석 샘플 3건을 배치한다.", "sourceTitle": "", "sourceUrl": "", "sourceYear": null, "sampleNote": "실무 운영·사전 검증 체크리스트 기준"}, {"id": "F009", "category": "제품·기술", "title": "핵심 기능 전 과도한 기능 확장(스코프 폭발)", "severity": "high", "tags": ["기능", "추가", "개발", "웹", "앱", "만들기", "완벽", "디자인", "리뉴얼", "로그인", "데이터베이스", "출시"], "summary": "첫 사용자도 없는데 로그인·마이페이지·결제·알림을 다 만들다가 지쳐서 출시 전에 중단한다.", "lesson": "핵심 가치 1가지만 작동하는 최소 버전(MVP)을 3일 안에 먼저 공개한다.", "precondition": "핵심 기능 1개만 있어도 사용자가 원하는 결과를 즉시 얻을 수 있어야 한다.", "test": "지금 만들 기능 목록에서 '없으면 아예 작동 안 하는 것' 1개만 남기고 나머지는 보류한다.", "sourceTitle": "Post-mortem on three side projects — Reddit r/SideProject", "sourceUrl": "https://www.reddit.com/r/SideProject/comments/1w0zpyp/postmortem_on_three_side_projects_that_went/", "sourceYear": 2026, "sampleNote": "사이드 프로젝트 3건 회고 사례(r/SideProject)"}, {"id": "F010", "category": "수요·시장", "title": "너무 넓은 타깃과 모호한 한 줄 설명", "severity": "high", "tags": ["타깃", "모두", "누구나", "전체", "아이디어", "서비스", "소개", "포지셔닝", "차별화", "브랜드"], "summary": "'누구나 쓸 수 있는 편리한 서비스'는 아무도 자기 문제로 느끼지 않아 클릭하지 않는다.", "lesson": "'언제, 어떤 상황에 처한, 누구를 위한 도구'인지 한 문장으로 좁혀야 한다.", "precondition": "타깃 사용자가 설명을 보고 3초 안에 '내 이야기네'라고 느낄 수 있어야 한다.", "test": "대상 범위를 지금보다 10분의 1로 좁힌 문장을 지인 3명에게 보여 주고 이해되는지 확인한다.", "sourceTitle": "Why Startups Fail: Top 9 Reasons — CB Insights", "sourceUrl": "https://www.cbinsights.com/research/report/startup-failure-reasons-top/", "sourceYear": 2026, "sampleNote": "CB Insights VC 투자 스타트업 폐업 431건 분석(2023 이후)"}, {"id": "F011", "category": "제품·기술", "title": "단순 정보 부족으로 인한 빈 결과(Cold Start)", "severity": "med", "tags": ["db", "데이터", "검색", "커뮤니티", "플랫폼", "리뷰", "빈화면", "콘텐츠", "매칭", "초기"], "summary": "검색형·커뮤니티형 서비스는 초기 데이터가 비어 있으면 첫 방문자가 바로 이탈해 영원히 채워지지 않는다.", "lesson": "사용자가 오기 전에 운영자가 직접 고품질 초기 데이터 20~50건을 먼저 채워 둔다.", "precondition": "첫 방문자가 아무것도 안 입력해도 볼 만한 결과나 예시가 즉시 보여야 한다.", "test": "빈 상태 화면 대신 예시 데이터 3개와 실제 색인 데이터 최소 20건을 먼저 넣어 둔다.", "sourceTitle": "The Cold Start Problem Summary — Andrew Chen", "sourceUrl": "https://jonathanrintala.com/book-summary/the-cold-start-problem-andrew-chen/", "sourceYear": 2025, "sampleNote": "네트워크 효과·초기 0 상태(Zero Moment) 회피 프레임워크"}, {"id": "F012", "category": "제품·기술", "title": "API 키 노출 및 보안 실수", "severity": "high", "tags": ["api", "키", "보안", "깃허브", "github", "프론트엔드", "html", "js", "노출", "환경변수", "해킹", "과금"], "summary": "API 키를 HTML/JS 코드나 공개 GitHub 저장소에 실수로 올리면 몇 분 만에 도용될 수 있다.", "lesson": "키는 반드시 환경 변수와 서버리스 함수 뒤에만 두고, 저장소는 필요 시 비공개로 설정한다.", "precondition": "외부 API 호출이 클라이언트 코드가 아니라 서버 측 함수에서만 실행되어야 한다.", "test": "배포된 사이트에서 개발자 도구(Source)를 열어 API 키 문자열이 검색되지 않는지 확인한다.", "sourceTitle": "GitHub found 39M secret leaks in 2024 — GitHub Blog", "sourceUrl": "https://blog.github.com/security/application-security/next-evolution-github-advanced-security/", "sourceYear": 2025, "sampleNote": "GitHub 2024년 공개 저장소 시크릿 유출 3,900만 건 보고"}, {"id": "F013", "category": "유입·콘텐츠", "title": "초반 1~2주 반응 없음에 의한 조기 포기", "severity": "med", "tags": ["유튜브", "쇼츠", "릴스", "틱톡", "블로그", "sns", "조회수", "구독자", "포기", "초반", "알고리즘"], "summary": "콘텐츠·검색 기반 프로젝트는 초기 수 주간 반응이 거의 없는 구간이 당연한데, 이를 실패로 단정하고 멈춘다.", "lesson": "조회수 대신 '업로드 횟수'와 '매번 고친 가설 1가지'를 초기 성과 기준으로 삼는다.", "precondition": "최소 4주간 결과를 크게 기대하지 않고 꾸준히 올릴 수 있는 제작 속도가 확보되어야 한다.", "test": "처음 10개는 조회수 목표를 지우고, 1개당 1가지(제목/썸네일/도입부)만 바꿔 올려 본다.", "sourceTitle": "", "sourceUrl": "", "sourceYear": null, "sampleNote": "실무 운영·사전 검증 체크리스트 기준"}, {"id": "F014", "category": "유입·콘텐츠", "title": "남과 똑같은 템플릿·AI 복붙 콘텐츠", "severity": "high", "tags": ["노션", "템플릿", "굿노트", "플래너", "ai", "블로그", "쇼츠", "대본", "복사", "중복", "뻔한"], "summary": "이미 무료로 수백 개가 풀려 있는 비슷한 템플릿이나 AI 복붙 글은 저장도, 공유도, 결제도 일어나지 않는다.", "lesson": "내가 직접 써 보고 겪은 구체적 상황·실수·개선 흔적이 들어가야 대체 불가능해진다.", "precondition": "기존 인기 무료 자료 5개를 봤을 때 한눈에 구별되는 차별 포인트가 있어야 한다.", "test": "경쟁 무료 자료 3개를 찾아, '내 결과물에만 있는 요소'를 1문장으로 적어 본다.", "sourceTitle": "", "sourceUrl": "", "sourceYear": null, "sampleNote": "실무 운영·사전 검증 체크리스트 기준"}, {"id": "F015", "category": "수익화·운영", "title": "원가·수수료·시간 대비 마진 계산 누락", "severity": "med", "tags": ["가격", "원가", "수수료", "마진", "순수익", "시간", "주문", "제작", "핸드메이드", "커미션", "외주"], "summary": "한 건당 들어가는 시간과 수수료·재료비를 빼고 가격을 정하면, 많이 팔릴수록 오히려 지치고 손해가 난다.", "lesson": "판매 전에 '1건 처리에 걸리는 시간'과 '수수료·변동비 제외 순수익'을 먼저 계산한다.", "precondition": "주문이 10건 한꺼번에 들어와도 감당 가능한 시간 단가와 재고 구조여야 한다.", "test": "실제 1건을 처음부터 끝까지 처리해 스톱워치로 걸린 시간을 재고 시간당 수익을 계산한다.", "sourceTitle": "SaaS Metrics 2.0 (LTV:CAC) — David Skok, forEntrepreneurs", "sourceUrl": "https://www.forentrepreneurs.com/saas-metrics-2-definitions/", "sourceYear": null, "sampleNote": "건전한 SaaS LTV:CAC 기준 3:1 이상 권고"}, {"id": "F016", "category": "실행·지속성", "title": "운영 일정·리소스 충돌로 인한 중단", "severity": "med", "tags": ["일정", "시간", "유지보수", "중단", "운영", "리소스", "업무", "방치", "자동화", "혼자"], "summary": "초기 여력이 많을 때 무리하게 유지 비용이 큰 구조로 벌여 놓으면, 본업이 바빠지는 시기에 서비스가 방치된다.", "lesson": "가장 바쁜 주에도 주 1~2시간 안에 유지 가능한 자동화·비동기 구조로 범위를 제한한다.", "precondition": "1주일 동안 직접 손대지 않아도 핵심 기능과 응답이 정상 작동하는 구조여야 한다.", "test": "반복 수작업이 필요한 단계를 나열하고 자동화 또는 생략 가능한 항목을 분리한다.", "sourceTitle": "", "sourceUrl": "", "sourceYear": null, "sampleNote": "실무 운영·사전 검증 체크리스트 기준"}, {"id": "F017", "category": "수익화·운영", "title": "저작권·약관 위반으로 인한 계정 정지 및 삭제", "severity": "high", "tags": ["저작권", "이미지", "캐릭터", "폰트", "음원", "노래", "크롤링", "스크래핑", "약관", "정지", "삭제", "무단"], "summary": "유명 캐릭터·유료 폰트·음원이나 무단 크롤링 데이터를 써서 팔면 경고 없이 계정 정지·삭제가 일어난다.", "lesson": "직접 만든 자료, 공공 데이터, 상업적 이용이 명확히 허용된 무료 라이선스만 사용한다.", "precondition": "사용하는 모든 이미지·폰트·음원·데이터의 상업적 이용 허용 여부를 확인할 수 있어야 한다.", "test": "핵심 자료마다 출처 URL과 라이선스 조건을 한 줄씩 기록해 둔다.", "sourceTitle": "", "sourceUrl": "", "sourceYear": null, "sampleNote": "실무 운영·사전 검증 체크리스트 기준"}, {"id": "F018", "category": "제품·기술", "title": "모바일 화면·속도 무시로 인한 즉시 이탈", "severity": "low", "tags": ["모바일", "스마트폰", "반응형", "웹", "사이트", "디자인", "로딩", "속도", "ui", "깨짐"], "summary": "SNS에서 유입되는 방문자의 대부분은 스마트폰으로 여는데, PC 기준으로만 만들면 글자가 깨져 바로 나간다.", "lesson": "배포 전에 반드시 스마트폰 폭(360~390px)에서 입력·버튼·표가 편하게 눌리는지 확인한다.", "precondition": "가로 스크롤 없이 한 손으로 입력하고 결과를 읽을 수 있어야 한다.", "test": "내 스마트폰으로 배포 URL을 열어 첫 입력부터 결과 복사까지 직접 해 본다.", "sourceTitle": "Mobile Website and Application Usability — Nielsen Norman Group", "sourceUrl": "https://www.nngroup.com/reports/mobile-website-and-application-usability/", "sourceYear": null, "sampleNote": "모바일 UX 사용성 연구 보고서(374개 가이드라인)"}, {"id": "F019", "category": "수요·시장", "title": "한 번 쓰고 다시 올 이유가 없는 일회성 구조", "severity": "med", "tags": ["재방문", "리텐션", "일회성", "구독", "유지", "웹", "앱", "테스트", "심리테스트", "유행"], "summary": "신기해서 한 번 눌러 보고 끝나는 도구는 계속 새 방문자를 데려와야 해서 유지 비용이 커진다.", "lesson": "기록이 쌓이거나, DB가 늘어나거나, 새로운 결정을 내릴 때마다 다시 찾게 만드는 고리를 붙인다.", "precondition": "사용자가 같은 문제를 1~4주 안에 다시 겪거나 이전 결과를 참고할 이유가 있어야 한다.", "test": "첫 사용자 3명에게 '언제 다시 이 사이트를 열 것 같냐'고 구체적 시점을 물어본다.", "sourceTitle": "What is Good Monthly Churn — Lenny's Newsletter", "sourceUrl": "https://www.lennysnewsletter.com/p/monthly-churn-benchmarks", "sourceYear": 2022, "sampleNote": "SaaS 월간 이탈률 벤치마크 · B2C 양호 기준 3~5%"}, {"id": "F020", "category": "실행·지속성", "title": "가설 없이 결과물만 계속 수정하는 완벽주의 루프", "severity": "low", "tags": ["수정", "완벽주의", "디자인", "색상", "로고", "이름", "고민", "미루기", "피드백", "실행"], "summary": "이름·색깔·레이아웃을 혼자 계속 바꾸느라 정작 실제 사용자에게 한 번도 안 보여 준다.", "lesson": "디자인 수정은 사용자 피드백에서 실제로 막힌 부분이 확인된 뒤에만 진행한다.", "precondition": "현재 버전으로 사용자 3명 이상에게 테스트할 수 있는 최소 상태가 갖춰져 있어야 한다.", "test": "디자인 수정을 48시간 멈추고, 지금 버전 링크를 실제 타깃 3명에게 먼저 보내 반응을 기록한다.", "sourceTitle": "", "sourceUrl": "", "sourceYear": null, "sampleNote": "실무 운영·사전 검증 체크리스트 기준"}, {"id": "F021", "category": "수익화·운영", "title": "유료 광고(Paid Acquisition) 선집행과 CAC 회수 실패", "severity": "high", "tags": ["광고", "마케팅", "cpc", "검색광고", "메타", "유료유입", "홍보", "cac", "ltv", "50만", "예산", "전환율", "유입"], "summary": "전환율과 유지율이 검증되지 않은 상태에서 유료 광고를 먼저 집행하면 고객 획득 비용(CAC)이 생애 가치(LTV)를 초과해 자금이 빠르게 소진된다.", "lesson": "유료 광고는 오가닉 채널에서 최소 2~3회 반복 전환이 확인된 뒤에, LTV:CAC 3:1을 맞추는지 소액 테스트로 확인하고 확대한다.", "precondition": "유료 클릭 대비 결제 전환율과 초기 이탈률로 계산한 예상 LTV:CAC가 3:1 이상이어야 한다.", "test": "월 예산을 한 번에 태우지 말고 10~20만 원 소액 집행으로 클릭당 비용(CPC)·가입·결제 전환 단가를 먼저 측정한다.", "sourceTitle": "SaaS Metrics 2.0 (LTV:CAC) — David Skok, forEntrepreneurs", "sourceUrl": "https://www.forentrepreneurs.com/saas-metrics-2-definitions/", "sourceYear": null, "sampleNote": "건전한 SaaS LTV:CAC 기준 3:1 이상 권고"}, {"id": "F022", "category": "수요·시장", "title": "양면 마켓플레이스·커뮤니티 초기 유동성 붕괴", "severity": "high", "tags": ["마켓플레이스", "플랫폼", "중개", "매칭", "커뮤니티", "양면", "공급자", "수요자", "거래", "콜드스타트", "네트워크"], "summary": "공급자와 수요자를 동시에 모아야 하는 플랫폼은 첫 방문에서 빈 화면(Zero Moment)을 마주하는 순간 양쪽 모두 즉시 이탈한다.", "lesson": "전국·전 분야를 열지 말고 가장 작은 자생 단위(Atomic Network: 특정 지역·직군·카테고리 1곳)부터 수동으로 밀도를 채운다.", "precondition": "핵심 공급 측(Hard Side) 20~30명을 먼저 확보해 첫 방문자가 빈 결과를 보지 않아야 한다.", "test": "플랫폼 개발 전 오픈채팅·노션·구글 시트만으로 첫 10건의 실제 매칭 거래를 수동 성사시킨다.", "sourceTitle": "The Cold Start Problem Summary — Andrew Chen", "sourceUrl": "https://jonathanrintala.com/book-summary/the-cold-start-problem-andrew-chen/", "sourceYear": 2025, "sampleNote": "네트워크 효과·초기 Atomic Network 이론"}, {"id": "F023", "category": "수익화·운영", "title": "복잡한 결제·회원가입 동선으로 인한 이탈", "severity": "med", "tags": ["결제", "구독", "회원가입", "로그인", "온보딩", "이탈", "장바구니", "전환", "폼", "입력", "가입"], "summary": "가치를 체험하기도 전에 회원가입·카드 등록·복잡한 입력을 요구하면 구매 의사가 있는 사용자도 결제 직전에 대거 이탈한다.", "lesson": "가입 없이 핵심 결과를 1회 체험하게 하고, 결제 단계의 입력 필드와 화면 전환을 최소화한다.", "precondition": "비로그인 첫 방문자가 30초 안에 핵심 결과물을 확인하고 2클릭 이내에 결제 의사 표시를 할 수 있어야 한다.", "test": "가입 필수 버전과 비가입 샘플 즉시 공개 버전으로 나눠 최종 신청 버튼 클릭률을 비교한다.", "sourceTitle": "Reasons for Cart Abandonment — Baymard Institute", "sourceUrl": "https://baymard.com/research-articles/ecommerce-checkout-usability-report-and-benchmark", "sourceYear": 2025, "sampleNote": "글로벌 평균 이탈률 70.19% · 결제 UX 개선 시 전환율 +35% 가능"}, {"id": "F024", "category": "수요·시장", "title": "첫 달 온보딩 실패와 초기 이탈(Month-1 Churn)", "severity": "high", "tags": ["구독", "월구독", "saas", "리텐션", "이탈", "유지율", "온보딩", "해지", "재방문", "9,900원", "정기결제", "앱"], "summary": "신규 구독자의 첫 달 이탈률은 통상 가장 가파르다(5%~50%). 첫 사용에서 즉각적 효용을 못 주면 신규 유입을 아무리 늘려도 매출이 쌓이지 않는다.", "lesson": "유입 광고를 늘리기 전에 가입 직후 5분 안에 'Aha Moment'에 도달하는 비율과 4주 차 잔존율을 먼저 고정한다.", "precondition": "초기 테스트 그룹의 절반 이상이 2주 뒤에도 자발적으로 같은 기능을 다시 사용해야 한다.", "test": "첫 사용자 10명의 실제 사용 화면·기록을 확인해 어디서 멈췄는지 찾고, 2주 후 재사용률을 측정한다.", "sourceTitle": "What is Good Monthly Churn — Lenny's Newsletter", "sourceUrl": "https://www.lennysnewsletter.com/p/monthly-churn-benchmarks", "sourceYear": 2022, "sampleNote": "신규 사용자 첫 달 이탈률 5%~50% · B2B SMB 양호 2.5~5%"}, {"id": "F025", "category": "실행·지속성", "title": "수요 검증 전 과도한 기능·인프라·조직 조기 확장", "severity": "high", "tags": ["완성", "풀스펙", "관리자", "어드민", "확장", "스케일", "팀", "외주", "인프라", "서버", "런칭", "베타", "출시"], "summary": "실제 반복 수요가 확인되기 전에 팀, 인프라, 관리자 기능, 마케팅 채널을 먼저 키우면 수정 속도가 떨어지고 비용만 급증한다.", "lesson": "제품-시장 적합성(PMF) 신호가 나오기 전에는 단일 핵심 기능과 최소 비용 구조만 유지한다.", "precondition": "현재 버전에서 반복 사용·결제 신호가 확인된 뒤에만 다음 확장 단계에 자원을 투입해야 한다.", "test": "개발·외주 목록에서 '첫 10명의 결제 검증에 없어도 되는 기능'을 모두 보류 목록으로 분리한다.", "sourceTitle": "Startup Genome Compass (Premature Scaling) — Steve Blank", "sourceUrl": "https://steveblank.com/2011/08/29/it%E2%80%99s-not-how-big-it-is-%E2%80%93-it%E2%80%99s-how-well-it-performs-the-startup-genome-compass/", "sourceYear": 2011, "sampleNote": "스타트업 3,200+ 분석 · 조기 확장 기업의 93%가 월매출 $100k 미달"}, {"id": "F026", "category": "수익화·운영", "title": "가치 주기와 맞지 않는 과금 모델(일회성 문제에 구독 강제)", "severity": "med", "tags": ["구독", "월정액", "건당", "요금제", "가격", "프라이싱", "수익모델", "결제", "해지", "9,900원", "리포트", "분석"], "summary": "가끔 필요해지는 일회성 작업에 월 구독을 강제하면 사용자는 결제 자체를 미루거나 첫 달 직후 바로 해지한다.", "lesson": "반복 빈도가 낮은 문제는 건당 결제·크레딧 팩으로, 주 1회 이상 쓰이는 워크플로만 구독 모델로 설계한다.", "precondition": "목표 고객이 한 달에 최소 3~4회 이상 같은 작업을 반복한다는 근거가 있어야 한다.", "test": "랜딩 페이지에서 '건당 결제'와 '월 구독' 두 가격안을 모두 제시하고 실제 클릭 비중을 비교한다.", "sourceTitle": "", "sourceUrl": "", "sourceYear": null, "sampleNote": "내부 과금 설계 체크리스트 기준"}, {"id": "F027", "category": "제품·기술", "title": "단일 외부 플랫폼·API 정책 변경 종속성", "severity": "med", "tags": ["api", "llm", "openai", "gemini", "인스타", "유튜브", "노션", "슬랙", "크롤링", "스크래핑", "연동", "플랫폼", "의존"], "summary": "핵심 가치 전체가 단일 외부 API나 SNS 알고리즘에 묶여 있으면 요금 인상, 모델 종료, 정책 변경 한 번으로 서비스가 즉시 마비된다.", "lesson": "모델·API 교체 계층(어댑터)을 분리하고, 자체 데이터·워크플로·고객 접점 중 최소 하나는 플랫폼 바깥에 쌓는다.", "precondition": "외부 API가 내일 중단되거나 가격이 2배로 올라도 대체 모델이나 수동 우회 경로가 있어야 한다.", "test": "현재 호출 중인 외부 모델/API를 대체재 1곳으로 1시간 안에 바꿀 수 있는지 설정 구조를 점검한다.", "sourceTitle": "API Keys Best Practices — Google Cloud", "sourceUrl": "https://docs.cloud.google.com/docs/authentication/api-keys-best-practices", "sourceYear": null, "sampleNote": "외부 API 의존·보안 운영 공식 권고 기준"}, {"id": "F028", "category": "수요·시장", "title": "차별화 근거 없는 기존 강자 기능 모방", "severity": "high", "tags": ["회의록", "요약", "saas", "툴", "생산성", "복사", "클론", "경쟁사", "노션", "클로바", "대체재", "ai", "출시"], "summary": "이미 무료·저가 대기업 제품이 자리 잡은 시장에 기능만 비슷하게 진입하면 전환 비용과 브랜드 신뢰 격차를 넘지 못한다.", "lesson": "기존 강자가 무시하는 좁은 직군·언어·워크플로 하나를 잡아 10배 더 편한 지점부터 공략한다.", "precondition": "기존 1위 서비스 사용자가 불만 때문에 옮겨올 구체적인 전환 이유(1문장)가 있어야 한다.", "test": "경쟁 제품 실제 사용자 5명에게 '지금 가장 불편해 돈 내고서라도 바꾸고 싶은 지점'을 묻는다.", "sourceTitle": "Failory Startup Graveyard (200+ Post-Mortems)", "sourceUrl": "https://www.failory.com/graveyard", "sourceYear": null, "sampleNote": "200건+ 스타트업 실패 해부 아카이브"}, {"id": "F029", "category": "수익화·운영", "title": "B2B 의사결정·도입 주기 과소평가", "severity": "med", "tags": ["b2b", "기업", "팀", "회사", "법인", "도입", "계약", "영업", "보안", "회의록", "saas", "구독", "협업"], "summary": "기업 대상 제품은 실무자가 마음에 들어 해도 예산 승인, 보안 검토, 세금계산서 처리 등 도입 장벽 때문에 매출 전환까지 몇 달이 걸린다.", "lesson": "초기에는 법인 승인 없이 개인 카드로 바로 결제 가능한 팀·프리랜서 단위로 먼저 진입한다.", "precondition": "실무자 1명이 상부 결재 없이 10분 안에 도입을 결정할 수 있는 범위·가격대여야 한다.", "test": "잠재 기업 고객 5곳에 '실제 결제하려면 어떤 승인 절차와 문서가 필요한지' 직접 확인한다.", "sourceTitle": "", "sourceUrl": "", "sourceYear": null, "sampleNote": "내부 B2B 영업 검증 체크리스트 기준"}, {"id": "F030", "category": "제품·기술", "title": "행동 데이터 없는 직관 기반 피벗 및 기능 개편", "severity": "low", "tags": ["개편", "리뉴얼", "피벗", "디자인", "ui", "기능", "추가", "수정", "추측", "아이디어", "업데이트"], "summary": "실제 사용자 이탈 구간이나 요청 데이터를 보지 않고 감으로 기능을 갈아엎으면 기존 핵심 가치만 흐려지고 검증 비용이 반복된다.", "lesson": "변경 전후를 비교할 핵심 지표 1개(예: 완료율, 재방문율, 신청률)를 정한 뒤 한 번에 한 가지 가설만 수정한다.", "precondition": "최근 2주간 수집된 실제 사용자 행동 로그나 인터뷰 근거가 1건 이상 있어야 한다.", "test": "이번 주에 바꿀 요소 1가지를 적고, 성공/실패를 가를 숫자 기준을 미리 고정한 뒤 배포한다.", "sourceTitle": "Startup Genome Report — Why Startups Succeed", "sourceUrl": "https://cdn.startupgenome.com/sites/62c58b4d00b3f50043b92724/content_entry62c58c4b00b3f50043b92770/62c59def61a37b0042c28e59/files/Startup_Genome_-_Why_Startups_Succeed.pdf?1657121771", "sourceYear": null, "sampleNote": "학습 지표·피벗 횟수별 성장률 비교(스타트업 650+ 분석)"}];
 
     let failureCases = fallbackCases.slice();
     let dbFilter = "전체";
@@ -520,6 +558,23 @@
       return `<span class="mono" style="font-size:12px;color:var(--ink-muted);">[${escapeHtml(id)}]</span>`;
     }
 
+    function formatWithCitations(rawText, matched, webSources) {
+      const escaped = escapeHtml(rawText || "");
+      return escaped.replace(/\[(F\d{3}|W\d+)\]/g, (_, code) => renderCiteToken(code, matched, webSources));
+    }
+
+    function computeEvidenceProfile(matched, webSources) {
+      const externalCaseCount = (matched || []).filter((c) => Boolean(safeUrl(c.sourceUrl))).length;
+      const internalCaseCount = (matched || []).length - externalCaseCount;
+      const webSourceCount = (webSources || []).length;
+      const totalVerified = externalCaseCount + webSourceCount;
+      let evidenceStrength = "근거 부족";
+      if (totalVerified >= 4) evidenceStrength = "높음";
+      else if (totalVerified >= 2) evidenceStrength = "보통";
+      else if ((matched || []).length >= 1) evidenceStrength = "제한적";
+      return { externalCaseCount, internalCaseCount, webSourceCount, totalMatched: (matched || []).length, evidenceStrength };
+    }
+
     function buildSourcesHtml(matched, webSources) {
       const webHtml =
         webSources && webSources.length > 0
@@ -597,10 +652,13 @@
       });
     }
 
-    function renderDossier(idea, matched, dataObj, modeLabel, totalCount, webSources) {
+    function renderDossier(idea, matched, dataObj, modeLabel, totalCount, webSources, evidenceProfile) {
       const findings = dataObj.findings || [];
       const assumptions = dataObj.assumptions || [];
       const killCriteria = dataObj.killCriteria || [];
+      const counterEvidence = Array.isArray(dataObj.counterEvidence) ? dataObj.counterEvidence : [];
+      const profile = evidenceProfile || computeEvidenceProfile(matched, webSources);
+      const execSummary = dataObj.executiveSummary || "";
       const highCount = findings.filter((f) => f.severity === "high").length;
       const medCount = findings.filter((f) => f.severity === "med").length;
       const lowCount = findings.filter((f) => f.severity === "low").length;
@@ -617,6 +675,10 @@
         `- 대상: ${idea}`,
         `- 판정: **${dataObj.verdict}** — ${dataObj.verdictReason}`,
         ``,
+        `## 핵심 종합 요약`,
+        execSummary || `- 요약 정보 없음`,
+        `- 근거 강도: ${profile.evidenceStrength} (외부 출처 ${profile.externalCaseCount}건 · 내부 기준 ${profile.internalCaseCount}건 · 웹 출처 ${profile.webSourceCount}건)`,
+        ``,
         `## 1. 사전 시나리오 (Pre-Mortem)`,
         dataObj.preMortem ? `**${dataObj.preMortem.headline}**\n${dataObj.preMortem.narrative}` : `- 확인 필요`,
         ``,
@@ -630,6 +692,9 @@
         ``,
         `## 4. 주요 반대 근거`,
         ...findings.map((f) => `- **${f.title}** (${levelKo(f.severity)}, ${f.evidenceType || "내부 기준"})${f.id ? ` [${f.id}]` : ""}: ${f.detail}`),
+        ``,
+        `## 성립 조건 (반전 요인)`,
+        ...(counterEvidence.length > 0 ? counterEvidence.map((c) => `- ${c}`) : [`- 확인 필요`]),
         ``,
         `## 5. 우선 검증 실험`,
         `- ${dataObj.experiment || "확인 필요"}`
@@ -645,10 +710,19 @@
             <span class="verdict-label">종합 판정</span>
             <div class="verdict-value ${vClass}">${escapeHtml(dataObj.verdict)}</div>
             <p class="verdict-reason">${escapeHtml(dataObj.verdictReason)}</p>
+            <div class="strength-line mono">근거 강도 <strong>${escapeHtml(profile.evidenceStrength)}</strong> · 외부 출처 ${profile.externalCaseCount}건 · 내부 기준 ${profile.internalCaseCount}건 · 웹 출처 ${profile.webSourceCount}건</div>
           </div>
           <button type="button" class="copy-btn" id="copyReportBtn">Markdown 복사</button>
         </div>
 
+        ${
+          execSummary
+            ? `<div class="synthesis-box">
+                <span class="synthesis-label">핵심 종합 요약 · Evidence Synthesis</span>
+                <p class="synthesis-text">${formatWithCitations(execSummary, matched, webSources)}</p>
+              </div>`
+            : ""
+        }
         ${buildMeterHtml(highCount, medCount, lowCount, findings.length)}
         ${buildAxesHtml(matched)}
 
@@ -729,7 +803,16 @@
         </div>
 
         <div class="section">
-          <h2 class="section-title">4. 주요 반대 근거 <span class="section-meta">${findings.length}건</span></h2>
+          <h2 class="section-title">4. 성립 조건 · 반전 요인 <span class="section-meta">Counter-Evidence</span></h2>
+          ${
+            counterEvidence.length > 0
+              ? `<ul class="counter-list">${counterEvidence.map((c) => `<li>${formatWithCitations(c, matched, webSources)}</li>`).join("")}</ul>`
+              : `<p class="finding-body">검증할 반전 조건이 아직 도출되지 않았습니다.</p>`
+          }
+        </div>
+
+        <div class="section">
+          <h2 class="section-title">5. 주요 반대 근거 <span class="section-meta">${findings.length}건</span></h2>
           ${
             findings.length > 0
               ? findings
@@ -740,7 +823,7 @@
                       <span class="finding-title">${escapeHtml(f.title)} ${renderCiteToken(f.id, matched, webSources)}</span>
                       <span class="${levelCls(f.severity)}" style="font-size:12px;">치명도 ${levelKo(f.severity)}</span>
                     </div>
-                    <div class="snapshot-line mono">${escapeHtml(f.axis || "일반")} · ${escapeHtml(f.evidenceType || "내부 기준")}</div>
+                    <div class="snapshot-line mono">${escapeHtml(f.axis || "일반")} · ${escapeHtml(f.evidenceType || "내부 기준")}${f.sampleNote ? ` · ${escapeHtml(f.sampleNote)}` : ""}</div>
                     <p class="finding-body">${escapeHtml(f.detail)}</p>
                   </div>`
                   )
@@ -750,7 +833,7 @@
         </div>
 
         <div class="section">
-          <h2 class="section-title">5. 우선 검증 실험 <span class="section-meta">1~3일 · 최소 비용</span></h2>
+          <h2 class="section-title">6. 우선 검증 실험 <span class="section-meta">1~3일 · 최소 비용</span></h2>
           <p class="finding-body" style="color:var(--ink);font-size:15px;">${escapeHtml(dataObj.experiment || "확인 필요")}</p>
         </div>
 
@@ -763,60 +846,61 @@
 
     function buildLocalDossier(matched) {
       const highCount = matched.filter((m) => m.severity === "high").length;
-      if (matched.length === 0) {
-        return {
-          verdict: "근거 부족",
-          verdictReason: "내부 색인에서 직접 일치하는 실패 패턴이 없습니다. 근거 없는 추측은 표시하지 않습니다.",
-          preMortem: null,
-          assumptions: [],
-          findings: [],
-          firstBreak: null,
-          killCriteria: [],
-          experiment: "유사 사례를 수집하거나 계획을 더 구체적으로 입력한 뒤 다시 검증하세요."
-        };
-      }
-      const primary = matched[0];
-      const verdict = highCount >= 2 || (highCount >= 1 && matched.length >= 3) ? "보류 권고" : "조건부 수정";
+      const extCount = matched.filter((m) => Boolean(safeUrl(m.sourceUrl))).length;
+      const verdict = highCount >= 2 ? "보류 권고" : matched.length === 0 ? "근거 부족" : "조건부 수정";
+      const verdictReason =
+        matched.length === 0
+          ? "내부 색인에서 직접 일치하는 실패 사례가 없습니다. 구체적인 수익 모델·유입 경로·기술 구성을 추가해 다시 검증하세요."
+          : highCount >= 2
+          ? `매칭된 ${matched.length}건 중 치명도 '높음'이 ${highCount}건 확인되었습니다. 비용·시간 투입 전 아래 반증 기준을 먼저 통과해야 합니다.`
+          : `매칭된 ${matched.length}건 중 치명도 '높음'은 ${highCount}건이며, 핵심 가정 보완 후 소규모 검증이 가능합니다.`;
+
+      const topIds = matched.slice(0, 3).map((m) => `[${m.id}]`).join(", ");
+      const executiveSummary =
+        matched.length === 0
+          ? "입력한 계획과 직접 매칭되는 내부 사례가 부족합니다. 대상을 좁혀 다시 검색하거나 실시간 웹 검색 모드를 확인해 주세요."
+          : `검색된 사례 ${matched.length}건 중 외부 검증 출처는 ${extCount}건, 내부 기준은 ${matched.length - extCount}건입니다. 주요 리스크는 ${topIds}에 집중되어 있으며, 공통적으로 수요 검증 이전의 과잉 투입·무료 대체재 대비 차별점 부재·유지율 또는 단위 경제성 미확보를 핵심 실패 원인으로 지목합니다.`;
+
+      const first = matched[0];
+      const assumptions = matched.slice(0, 4).map((m) => ({
+        claim: m.precondition || m.lesson,
+        impact: m.severity || "med",
+        uncertainty: safeUrl(m.sourceUrl) ? "med" : "high",
+        evidenceType: safeUrl(m.sourceUrl) ? "외부 출처" : "내부 기준",
+        refId: m.id
+      }));
+      const findings = matched.map((m) => ({
+        id: m.id,
+        axis: mapAxis(m.category),
+        title: m.title,
+        severity: m.severity || "med",
+        evidenceType: safeUrl(m.sourceUrl) ? "외부 출처" : "내부 기준",
+        sampleNote: m.sampleNote || "",
+        detail: `${m.summary} 보완: ${m.lesson}`
+      }));
+      const counterEvidence = matched
+        .slice(0, 3)
+        .map((m) => `${m.lesson} [${m.id}]`);
+      const killCriteria = [
+        { metric: "사전 반응·유효 신청", threshold: "비지인 타깃 기준 유효 신청 3건 미만이면 현재안 보류", window: "48시간" },
+        { metric: "대체재 대비 차별점", threshold: "초기 테스트 5명 중 3명 이상이 무료 대체재와 차이를 못 느끼면 수정", window: "1차 테스트 직후" }
+      ];
       return {
         verdict,
-        verdictReason: `일치 사례 ${matched.length}건 중 치명도 '높음'이 ${highCount}건 확인되었습니다. 비용·시간 투입 전 아래 조건을 점검하세요.`,
-        preMortem: {
-          headline: `${primary.title}로 인한 초기 정체`,
-          narrative: `실행 직후 '${primary.title}' 병목이 가장 먼저 나타납니다. ${primary.summary} 핵심 가정을 확인하지 못한 채 투입한 시간과 비용이 회수되지 않습니다.`
-        },
-        assumptions: matched.slice(0, 4).map((m) => ({
-          claim: m.precondition || m.lesson,
-          impact: m.severity === "high" ? "high" : "med",
-          uncertainty: safeUrl(m.sourceUrl) ? "med" : "high",
-          evidenceType: safeUrl(m.sourceUrl) ? "외부 출처" : "내부 기준",
-          refId: m.id
-        })),
-        findings: matched.map((m) => ({
-          id: m.id,
-          axis: mapAxis(m.category || m.axis),
-          title: m.title,
-          severity: m.severity,
-          evidenceType: safeUrl(m.sourceUrl) ? "외부 출처" : "내부 기준",
-          detail: `${m.summary} 교훈: ${m.lesson}`
-        })),
-        firstBreak: {
-          id: primary.id,
-          title: primary.title,
-          detail: `${primary.summary} 보완 기준: ${primary.lesson}`
-        },
-        killCriteria: [
-          {
-            metric: "사전 전환·유효 신청",
-            threshold: "타깃 비지인 기준 유효 신청 3건 미만이면 보류",
-            window: "48시간"
-          },
-          {
-            metric: "기존 대안 대비 우위",
-            threshold: "초기 테스트 5명 중 3명 이상이 기존 방식과 차이를 못 느끼면 수정",
-            window: "1차 테스트 직후"
-          }
-        ],
-        experiment: primary.test
+        verdictReason,
+        executiveSummary,
+        preMortem: first
+          ? {
+              headline: `${first.title}로 인한 초기 실행 중단`,
+              narrative: `실행 후 가장 먼저 '${first.title}' [${first.id}] 문제가 표면화될 가능성이 높습니다. ${first.summary} 결과적으로 핵심 가정 검증 없이 투입한 시간과 비용이 회수되지 않습니다.`
+            }
+          : null,
+        assumptions,
+        findings,
+        counterEvidence,
+        firstBreak: first ? { id: first.id, title: first.title, detail: `${first.summary} 보완: ${first.lesson}` } : null,
+        killCriteria,
+        experiment: first ? first.test : "구체적 타깃·가격·채널을 포함해 다시 입력해 주세요."
       };
     }
 
@@ -873,19 +957,20 @@
             data.aiSummary,
             ws.length > 0 ? "Gemini + 웹 검색" : "Gemini API",
             data.totalCount || failureCases.length,
-            ws
+            ws,
+            data.evidenceProfile || null
           );
         } else {
-          const matched = data.matchedCases || findRelevantCases(idea, 5);
+          const matched = data.matchedCases || findRelevantCases(idea, 6);
           if (data.apiStatus || data.apiError) {
             apiNotice.textContent = `AI 응답 대체 표시 (${data.apiStatus || "ERR"}): ${data.apiError || "잠시 후 다시 시도해 주세요."}`;
             apiNotice.style.display = "block";
           }
           footerEl.textContent = "사례 검색 모드";
-          renderDossier(idea, matched, buildLocalDossier(matched), "사례 검색", data.totalCount || failureCases.length, ws);
+          renderDossier(idea, matched, buildLocalDossier(matched), "사례 검색", data.totalCount || failureCases.length, ws, data.evidenceProfile || null);
         }
       } catch (err) {
-        const matched = findRelevantCases(idea, 5);
+        const matched = findRelevantCases(idea, 6);
         footerEl.textContent = "로컬 색인 모드";
         renderDossier(idea, matched, buildLocalDossier(matched), "로컬 색인", failureCases.length, []);
       } finally {
