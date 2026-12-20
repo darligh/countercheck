@@ -437,7 +437,7 @@
       "정책", "법안", "연방", "정부", "내각", "교육과정", "제도", "개혁",
       "행정", "조약", "공용어", "의무", "예산", "재원", "공무원", "주정부",
       "시행", "규제", "역사", "대체역사", "원역사", "전쟁", "외교", "입법",
-      "교원", "언어법", "자치", "의회", "헌법", "정치"
+      "교원", "언어법", "자치", "의회", "헌법", "정치", "국영", "민관합작", "수입대체", "산업정책", "조달", "육성사업", "철도"
     ];
     const PRODUCT_KEYWORDS = [
       "saas", "앱", "웹", "구독", "광고", "유입", "마케팅", "결제",
@@ -769,7 +769,7 @@
 
       const pCnt = (paperSources || []).length;
       statusText.textContent = `색인 ${totalCount}건 · 내부 ${matched.length}건 · 학술 논문 ${pCnt}건 · 웹 출처 ${webSources.length}건 · ${modeLabel}`;
-      statusMeta.textContent = matched.length > 0 ? matched.map((m) => `[${m.id}]`).join(" ") : "NO_MATCH";
+      statusMeta.textContent = matched.length > 0 ? matched.map((m) => `[${m.id}]`).join(" ") : (domain === "policy" ? "POLICY_MODE" : "NO_MATCH");
       statusLine.classList.add("visible");
 
       reportArea.innerHTML = `
@@ -901,7 +901,7 @@
         </div>
 
         <div class="section">
-          <h2 class="section-title">6. 우선 검증 실험 <span class="section-meta">1~3일 · 최소 비용</span></h2>
+          <h2 class="section-title">6. 우선 검증 실험 <span class="section-meta">${domain === "policy" ? "시범 사업 · 사전 타당성" : "1~3일 · 최소 비용"}</span></h2>
           <p class="finding-body" style="color:var(--ink);font-size:15px;">${escapeHtml(dataObj.experiment || "확인 필요")}</p>
         </div>
 

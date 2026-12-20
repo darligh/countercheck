@@ -29,7 +29,7 @@ const POLICY_KEYWORDS = [
   "정책", "법안", "연방", "정부", "내각", "교육과정", "제도", "개혁",
   "행정", "조약", "공용어", "의무", "예산", "재원", "공무원", "주정부",
   "시행", "규제", "역사", "대체역사", "원역사", "전쟁", "외교", "입법",
-  "교원", "언어법", "자치", "의회", "헌법", "정치"
+  "교원", "언어법", "자치", "의회", "헌법", "정치", "국영", "민관합작", "수입대체", "산업정책", "조달", "육성사업", "철도"
 ];
 const PRODUCT_KEYWORDS = [
   "saas", "앱", "웹", "구독", "광고", "유입", "마케팅", "결제",
@@ -142,16 +142,21 @@ function dedupeSources(list) {
 
 
 const KO_EN_ACADEMIC_MAP = [
+  [["민관합작", "출자", "국영", "공기업", "정부 조달"], "public private partnership state owned enterprise"],
+  [["기계공업", "제철", "철강", "수입대체", "중공업", "제조업", "공장", "분업생산"], "import substitution industrialization manufacturing"],
+  [["광업", "광산", "금광", "구리", "권양기", "펌프", "광석"], "mining industry capital goods South Africa"],
+  [["기능공", "숙련", "교관", "기술자", "양성", "도제"], "vocational training skilled labor shortage"],
+  [["수출", "항만", "철도", "물류", "관세", "영연방", "무역"], "export led growth rail infrastructure trade"],
+  [["남아프리카", "요하네스버그", "케이프타운", "더반", "로디지아", "카탕가", "보어"], "South Africa industrialization economic history"],
   [["이중언어", "다언어", "공용어", "언어개혁", "언어 교육", "언어 정책"], "bilingual education language policy"],
   [["교육과정", "교원", "교사", "학교"], "curriculum teacher shortage implementation"],
-  [["남아프리카", "보어", "아프리칸스"], "South Africa language policy"],
   [["캐나다", "퀘벡", "몰입교육"], "Canada immersion bilingual policy"],
   [["싱가포르"], "Singapore bilingual education"],
   [["핀란드", "스웨덴어"], "Finland mandatory Swedish language"],
   [["스위스"], "Switzerland multilingualism"],
   [["바스크"], "Basque bilingual education"],
-  [["정책", "제도", "개혁", "법안"], "policy implementation failure"],
-  [["예산", "재원", "재정"], "fiscal sustainability budget"],
+  [["예산", "재원", "재정"], "fiscal sustainability public budget"],
+  [["정책", "제도", "개혁", "법안"], "industrial policy implementation failure"],
   [["구독", "월구독", "정기결제", "saas"], "SaaS subscription churn retention"],
   [["광고", "마케팅", "cac", "유료유입"], "customer acquisition cost paid ads"],
   [["결제", "장바구니", "전환율"], "checkout abandonment ecommerce conversion"],
@@ -170,7 +175,7 @@ function buildAcademicQuery(idea, domain) {
     if (koList.some((kw) => lower.includes(kw))) {
       terms.push(enPhrase);
     }
-    if (terms.length >= 3) break;
+    if (terms.length >= 4) break;
   }
   const enTokens = (lower.match(/[a-z][a-z0-9\-]{3,}/g) || []).filter(
     (w) => !["http", "https", "with", "that", "from", "this", "have"].includes(w)
@@ -196,9 +201,27 @@ function rebuildAbstract(invertedIndex) {
   return words.filter(Boolean).join(" ").slice(0, 320);
 }
 
-async function fetchOpenAlex(searchQuery, timeoutMs = 3500) {
+function isRelevantPaper(title, snippet, queryTokens) {
+  if (!queryTokens || queryTokens.length === 0) return true;
+  const hay = `${title || ""} ${snippet || ""}`.toLowerCase();
+  let hits = 0;
+  for (const tok of queryTokens) {
+    if (hay.includes(tok)) hits += 1;
+  }
+  return hits >= Math.min(2, queryTokens.length);
+}
+
+async function fetchOpenAlex(searchQuery, timeoutMs = 3800) {
   if (!searchQuery) return [];
-  const url = `https://api.openalex.org/works?search=${encodeURIComponent(searchQuery)}&per-page=5&sort=cited_by_count:desc`;
+  const qTokens = Array.from(
+    new Set(
+      String(searchQuery || "")
+        .toLowerCase()
+        .split(/\s+/)
+        .filter((w) => w.length >= 4 && !["policy", "public", "failure", "growth", "south", "africa"].includes(w))
+    )
+  ).slice(0, 8);
+  const url = `https://api.openalex.org/works?filter=title_and_abstract.search:${encodeURIComponent(searchQuery)}&sort=relevance_score:desc&per-page=10`;
   try {
     const res = await fetchWithTimeout(
       url,
@@ -220,6 +243,8 @@ async function fetchOpenAlex(searchQuery, timeoutMs = 3500) {
       const rawUrl = w.doi || (w.primary_location && w.primary_location.landing_page_url) || w.id || "";
       const cleanUrl = safeUrl(rawUrl);
       if (!title || !cleanUrl) continue;
+      const snippet = rebuildAbstract(w.abstract_inverted_index);
+      if (!isRelevantPaper(title, snippet, qTokens)) continue;
       const venue = (w.primary_location && w.primary_location.source && w.primary_location.source.display_name) || "";
       out.push({
         title: title.slice(0, 180),
@@ -227,10 +252,11 @@ async function fetchOpenAlex(searchQuery, timeoutMs = 3500) {
         year: typeof w.publication_year === "number" ? w.publication_year : null,
         citedBy: typeof w.cited_by_count === "number" ? w.cited_by_count : 0,
         venue: String(venue || "").slice(0, 100),
-        snippet: rebuildAbstract(w.abstract_inverted_index)
+        snippet
       });
+      if (out.length >= 5) break;
     }
-    return out.slice(0, 5);
+    return out;
   } catch (_) {
     return [];
   }
@@ -508,7 +534,7 @@ ${domainNote}
       "window": "측정 기한"
     }
   ],
-  "experiment": "1~3일 안에 최소 비용으로 핵심 가정을 반증하는 실험 1가지"
+  "experiment": "${domain === "policy" ? "전면 시행 전 단일 시범 지역·기관에서 수행할 현실적 파일럿·사전 타당성 검증안 1가지(억지 1~3일 제한 금지)" : "1~3일 안에 최소 비용으로 핵심 가정을 반증하는 실험 1가지"}"
 }`;
 
     const summaryRes = await fetchWithTimeout(
