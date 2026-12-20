@@ -572,40 +572,77 @@
         </div>`;
     }
 
-    function renderCiteToken(refId, matched, webSources) {
-      const id = String(refId || "").trim();
-      if (!id) return "";
-      if (id.startsWith("F") && matched.some((m) => m.id === id)) {
-        return `<button type="button" class="cite-link" data-cite="${escapeHtml(id)}">[${escapeHtml(id)}]</button>`;
+    function renderCiteToken(refId, matched, webSources, paperSources) {
+      if (!refId) return "";
+      const key = String(refId).trim();
+      if (/^F\d+$/i.test(key)) {
+        const hit = (matched || []).find((m) => m.id.toUpperCase() === key.toUpperCase());
+        const cls = hit ? "cite-link" : "cite-link";
+        return `<a href="#src-${escapeHtml(key.toUpperCase())}" class="${cls}">[${escapeHtml(key.toUpperCase())}]</a>`;
       }
-      if (id.startsWith("W")) {
-        const idx = parseInt(id.slice(1), 10) - 1;
-        const clean = !Number.isNaN(idx) && webSources[idx] ? safeUrl(webSources[idx].url) : "";
-        if (clean) {
-          return `<a class="cite-link" href="${escapeHtml(clean)}" target="_blank" rel="noopener noreferrer">[${escapeHtml(id)}]</a>`;
-        }
+      if (/^W\d+$/i.test(key)) {
+        const idx = parseInt(key.slice(1), 10) - 1;
+        const clean = !Number.isNaN(idx) && (webSources || [])[idx] ? safeUrl(webSources[idx].url) : "";
+        return clean
+          ? `<a href="${escapeHtml(clean)}" target="_blank" rel="noopener noreferrer" class="cite-link">[${escapeHtml(key.toUpperCase())}]</a>`
+          : `<span class="cite-muted">[${escapeHtml(key.toUpperCase())}]</span>`;
       }
-      return `<span class="mono" style="font-size:12px;color:var(--ink-muted);">[${escapeHtml(id)}]</span>`;
+      if (/^P\d+$/i.test(key)) {
+        const idx = parseInt(key.slice(1), 10) - 1;
+        const clean = !Number.isNaN(idx) && (paperSources || [])[idx] ? safeUrl(paperSources[idx].url) : "";
+        return clean
+          ? `<a href="${escapeHtml(clean)}" target="_blank" rel="noopener noreferrer" class="cite-link">[${escapeHtml(key.toUpperCase())}]</a>`
+          : `<span class="cite-muted">[${escapeHtml(key.toUpperCase())}]</span>`;
+      }
+      return `<span class="cite-muted">[${escapeHtml(key)}]</span>`;
     }
 
-    function formatWithCitations(rawText, matched, webSources) {
+    function formatWithCitations(rawText, matched, webSources, paperSources) {
       const escaped = escapeHtml(rawText || "");
-      return escaped.replace(/\[(F\d{3}|W\d+)\]/g, (_, code) => renderCiteToken(code, matched, webSources));
+      return escaped.replace(/\[(F\d{3}|W\d+|P\d+)\]/g, (_, code) => renderCiteToken(code, matched, webSources, paperSources));
     }
 
-    function computeEvidenceProfile(matched, webSources) {
+    function computeEvidenceProfile(matched, webSources, paperSources) {
       const externalCaseCount = (matched || []).filter((c) => Boolean(safeUrl(c.sourceUrl))).length;
       const internalCaseCount = (matched || []).length - externalCaseCount;
       const webSourceCount = (webSources || []).length;
-      const totalVerified = externalCaseCount + webSourceCount;
+      const paperSourceCount = (paperSources || []).length;
+      const totalVerified = externalCaseCount + webSourceCount + paperSourceCount;
       let evidenceStrength = "근거 부족";
-      if (totalVerified >= 4) evidenceStrength = "높음";
+      if (totalVerified >= 5) evidenceStrength = "높음";
       else if (totalVerified >= 2) evidenceStrength = "보통";
-      else if ((matched || []).length >= 1) evidenceStrength = "제한적";
-      return { externalCaseCount, internalCaseCount, webSourceCount, totalMatched: (matched || []).length, evidenceStrength };
+      else if ((matched || []).length >= 1 || totalVerified >= 1) evidenceStrength = "제한적";
+      return { externalCaseCount, internalCaseCount, webSourceCount, paperSourceCount, totalMatched: (matched || []).length, evidenceStrength };
     }
 
-    function buildSourcesHtml(matched, webSources) {
+    function buildPapersHtml(paperSources) {
+      if (!Array.isArray(paperSources) || paperSources.length === 0) return "";
+      return `
+        <div class="section">
+          <h2 class="section-title">학술 논문 출처 <span class="section-meta">OpenAlex · ${paperSources.length}건</span></h2>
+          ${paperSources.map((p, i) => {
+            const clean = safeUrl(p.url);
+            const meta = [
+              p.year ? String(p.year) : "",
+              p.venue ? escapeHtml(p.venue) : "",
+              typeof p.citedBy === "number" ? `인용 ${p.citedBy.toLocaleString()}회` : ""
+            ].filter(Boolean).join(" · ");
+            return `
+              <div class="source-row" id="src-P${i + 1}">
+                <div class="source-head">
+                  <span class="mono" style="font-size:12px;color:var(--ink-muted);margin-right:6px;">[P${i + 1}]</span>
+                  ${clean
+                    ? `<a href="${escapeHtml(clean)}" target="_blank" rel="noopener noreferrer" class="source-title-link">${escapeHtml(p.title)}</a>`
+                    : `<span class="source-title-text">${escapeHtml(p.title)}</span>`}
+                </div>
+                ${meta ? `<div class="snapshot-line mono">${meta}</div>` : ""}
+                ${p.snippet ? `<p class="finding-body" style="margin-top:4px;">${escapeHtml(p.snippet)}</p>` : ""}
+              </div>`;
+          }).join("")}
+        </div>`;
+    }
+
+    function buildSourcesHtml(matched, webSources, paperSources) {
       const webHtml =
         webSources && webSources.length > 0
           ? `<div class="section">
@@ -682,12 +719,12 @@
       });
     }
 
-    function renderDossier(idea, matched, dataObj, modeLabel, totalCount, webSources, evidenceProfile, domain) {
+    function renderDossier(idea, matched, dataObj, modeLabel, totalCount, webSources, evidenceProfile, domain, paperSources) {
       const findings = dataObj.findings || [];
       const assumptions = dataObj.assumptions || [];
       const killCriteria = dataObj.killCriteria || [];
       const counterEvidence = Array.isArray(dataObj.counterEvidence) ? dataObj.counterEvidence : [];
-      const profile = evidenceProfile || computeEvidenceProfile(matched, webSources);
+      const profile = evidenceProfile || computeEvidenceProfile(matched, webSources, paperSources);
       const execSummary = dataObj.executiveSummary || "";
       const highCount = findings.filter((f) => f.severity === "high").length;
       const medCount = findings.filter((f) => f.severity === "med").length;
@@ -730,7 +767,8 @@
         `- ${dataObj.experiment || "확인 필요"}`
       ].join("\n");
 
-      statusText.textContent = `색인 ${totalCount}건 · 내부 근거 ${matched.length}건 · 웹 출처 ${webSources.length}건 · ${modeLabel}`;
+      const pCnt = (paperSources || []).length;
+      statusText.textContent = `색인 ${totalCount}건 · 내부 ${matched.length}건 · 학술 논문 ${pCnt}건 · 웹 출처 ${webSources.length}건 · ${modeLabel}`;
       statusMeta.textContent = matched.length > 0 ? matched.map((m) => `[${m.id}]`).join(" ") : "NO_MATCH";
       statusLine.classList.add("visible");
 
@@ -740,7 +778,7 @@
             <span class="verdict-label">종합 판정</span>
             <div class="verdict-value ${vClass}">${escapeHtml(dataObj.verdict)}</div>
             <p class="verdict-reason">${escapeHtml(dataObj.verdictReason)}</p>
-            <div class="strength-line mono">${domain === "policy" ? "도메인 <strong>정책·제도</strong> · " : ""}근거 강도 <strong>${escapeHtml(profile.evidenceStrength)}</strong> · 외부 출처 ${profile.externalCaseCount}건 · 내부 기준 ${profile.internalCaseCount}건 · 웹 출처 ${profile.webSourceCount}건</div>
+            <div class="strength-line mono">${domain === "policy" ? "도메인 <strong>정책·제도</strong> · " : ""}근거 강도 <strong>${escapeHtml(profile.evidenceStrength)}</strong> · 외부 출처 ${profile.externalCaseCount}건 · 학술 논문 ${profile.paperSourceCount || 0}건 · 웹 출처 ${profile.webSourceCount}건 · 내부 기준 ${profile.internalCaseCount}건</div>
           </div>
           <button type="button" class="copy-btn" id="copyReportBtn">Markdown 복사</button>
         </div>
@@ -749,7 +787,7 @@
           execSummary
             ? `<div class="synthesis-box">
                 <span class="synthesis-label">핵심 종합 요약 · Evidence Synthesis</span>
-                <p class="synthesis-text">${formatWithCitations(execSummary, matched, webSources)}</p>
+                <p class="synthesis-text">${formatWithCitations(execSummary, matched, webSources, paperSources)}</p>
               </div>`
             : ""
         }
@@ -787,7 +825,7 @@
                         .map(
                           (a) => `
                         <tr>
-                          <td>${escapeHtml(a.claim)} ${renderCiteToken(a.refId, matched, webSources)}</td>
+                          <td>${escapeHtml(a.claim)} ${renderCiteToken(a.refId, matched, webSources, paperSources)}</td>
                           <td class="${levelCls(a.impact)}">${levelKo(a.impact)}</td>
                           <td class="${levelCls(a.uncertainty)}">${levelKo(a.uncertainty)}</td>
                           <td class="mono" style="font-size:12px;color:var(--ink-muted);white-space:nowrap;">${escapeHtml(a.evidenceType || "내부 기준")}</td>
@@ -836,7 +874,7 @@
           <h2 class="section-title">4. 성립 조건 · 반전 요인 <span class="section-meta">Counter-Evidence</span></h2>
           ${
             counterEvidence.length > 0
-              ? `<ul class="counter-list">${counterEvidence.map((c) => `<li>${formatWithCitations(c, matched, webSources)}</li>`).join("")}</ul>`
+              ? `<ul class="counter-list">${counterEvidence.map((c) => `<li>${formatWithCitations(c, matched, webSources, paperSources)}</li>`).join("")}</ul>`
               : `<p class="finding-body">검증할 반전 조건이 아직 도출되지 않았습니다.</p>`
           }
         </div>
@@ -850,7 +888,7 @@
                     (f) => `
                   <div class="finding-row">
                     <div class="finding-head">
-                      <span class="finding-title">${escapeHtml(f.title)} ${renderCiteToken(f.id, matched, webSources)}</span>
+                      <span class="finding-title">${escapeHtml(f.title)} ${renderCiteToken(f.id, matched, webSources, paperSources)}</span>
                       <span class="${levelCls(f.severity)}" style="font-size:12px;">치명도 ${levelKo(f.severity)}</span>
                     </div>
                     <div class="snapshot-line mono">${escapeHtml(f.axis || "일반")} · ${escapeHtml(f.evidenceType || "내부 기준")}${f.sampleNote ? ` · ${escapeHtml(f.sampleNote)}` : ""}</div>
@@ -867,7 +905,8 @@
           <p class="finding-body" style="color:var(--ink);font-size:15px;">${escapeHtml(dataObj.experiment || "확인 필요")}</p>
         </div>
 
-        ${buildSourcesHtml(matched, webSources)}
+        ${buildPapersHtml(paperSources)}
+        ${buildSourcesHtml(matched, webSources, paperSources)}
       `;
 
       reportArea.classList.add("visible");
@@ -1004,6 +1043,7 @@
         }
         const data = await res.json();
         const ws = data.webSources || [];
+        const ps = data.paperSources || [];
         const dom = data.domain || localDomain;
         if (data.aiSummary) {
           footerEl.textContent = ws.length > 0 ? "Gemini API + 실시간 웹 검색 연동 중" : "Gemini API 연동 중";
@@ -1015,7 +1055,8 @@
             data.totalCount || failureCases.length,
             ws,
             data.evidenceProfile || null,
-            dom
+            dom,
+            ps
           );
         } else {
           const matched = dom === "policy" ? [] : (data.matchedCases || findRelevantCases(idea, 6));
@@ -1024,7 +1065,7 @@
             apiNotice.style.display = "block";
           }
           footerEl.textContent = dom === "policy" ? "정책 도메인 · AI 응답 대기" : "사례 검색 모드";
-          renderDossier(idea, matched, buildLocalDossier(matched, dom), "사례 검색", data.totalCount || failureCases.length, ws, data.evidenceProfile || null, dom);
+          renderDossier(idea, matched, buildLocalDossier(matched, dom), "사례 검색", data.totalCount || failureCases.length, ws, data.evidenceProfile || null, dom, ps);
         }
       } catch (err) {
         const matched = localDomain === "policy" ? [] : findRelevantCases(idea, 6);
