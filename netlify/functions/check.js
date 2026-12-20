@@ -15,10 +15,10 @@ const POLICY_KEYWORDS = [
 ];
 
 const PRODUCT_KEYWORDS = [
-  "saas", "앱", "웹", "구독", "월구독", "정기결제", "mvp", "api",
-  "소프트웨어", "플랫폼", "스타트업", "마켓플레이스", "유료화", "랜딩",
-  "애드센스", "검색광고", "메타광고", "cac", "ltv", "프롬프트", "챗봇",
-  "스마트스토어", "크라우드펀딩", "와디즈", "부트캠프", "회원가입", "결제 모듈"
+  "saas", "구독", "월구독", "정기결제", "유료화", "유료", "판매",
+  "고객", "수익", "매출", "스타트업", "마켓플레이스", "애드센스",
+  "검색광고", "메타광고", "cac", "ltv", "스마트스토어", "크라우드펀딩",
+  "와디즈", "부트캠프", "결제 모듈", "수수료", "회원가입"
 ];
 
 // Tightened synonym groups — removed dangerous cross-domain words like "계약", "홍보", "일정", "출시"
@@ -138,10 +138,14 @@ function isRelevantPaper(title, snippet, queryTokens) {
   if (!queryTokens || queryTokens.length === 0) return false;
   const hay = `${title || ""} ${snippet || ""}`.toLowerCase();
   let hits = 0;
+  let longExactHit = false;
   for (const tok of queryTokens) {
-    if (hay.includes(tok)) hits += 1;
+    if (hay.includes(tok)) {
+      hits += 1;
+      if (tok.length >= 8) longExactHit = true;
+    }
   }
-  return hits >= Math.min(2, queryTokens.length);
+  return longExactHit || hits >= Math.min(2, queryTokens.length);
 }
 
 async function fetchWithTimeout(url, options, timeoutMs) {
@@ -173,7 +177,7 @@ Return ONLY valid JSON:
 Rules:
 - "product": software, SaaS, app, web tool, marketplace, paid ads, e-commerce, commercial startup/business plans.
 - "policy": government policy, law, historical/alternate-history reform, state-owned industry, public finance, institutional/national strategy.
-- "general": personal travel, pets, relationships, hobbies, habits, health routines, events, everyday non-commercial decisions.
+- "general": personal travel, pets, relationships, hobbies, habits, health routines, events, scientific/ecosystem experiments, AND pure R&D / engineering architecture specs without commercial sales or monetization.
 - Never output generic fallback queries like "startup failure market risk" unless the plan is literally about startups.`;
 
     const res = await fetchWithTimeout(
@@ -201,6 +205,50 @@ Rules:
     };
   } catch (_) {
     return { domain: fallbackDomain, academicQuery: "", webQuery: "", plannerOk: false };
+  }
+}
+
+
+function stripHtmlTags(str) {
+  return String(str || "").replace(/<[^>]+>/g, "").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/&#039;/g, "'").trim();
+}
+
+async function fetchWikipediaFallback(query, timeoutMs = 2600) {
+  const cleanQ = String(query || "").trim();
+  if (!cleanQ || cleanQ.length < 3) return { sources: [], text: "" };
+  const isKorean = /[가-힣]/.test(cleanQ);
+  const host = isKorean ? "ko.wikipedia.org" : "en.wikipedia.org";
+  const url = `https://${host}/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(cleanQ.slice(0, 100))}&format=json&srlimit=3&utf8=1`;
+  try {
+    const res = await fetchWithTimeout(
+      url,
+      {
+        method: "GET",
+        headers: {
+          "Accept": "application/json",
+          "User-Agent": "CounterCheck/1.4 (https://github.com/darligh/countercheck)"
+        }
+      },
+      timeoutMs
+    );
+    if (!res.ok) return { sources: [], text: "" };
+    const data = await res.json();
+    const hits = Array.isArray(data?.query?.search) ? data.query.search : [];
+    const sources = [];
+    const snippets = [];
+    for (const h of hits) {
+      const title = String(h.title || "").trim();
+      if (!title) continue;
+      const pageUrl = `https://${host}/wiki/${encodeURIComponent(title.replace(/\s+/g, "_"))}`;
+      const cleanUrl = safeUrl(pageUrl);
+      if (!cleanUrl) continue;
+      const snip = stripHtmlTags(h.snippet).slice(0, 240);
+      sources.push({ title: `${title} — Wikipedia`, url: cleanUrl });
+      if (snip) snippets.push(`- ${title}: ${snip}`);
+    }
+    return { sources: sources.slice(0, 3), text: snippets.join("\n") };
+  } catch (_) {
+    return { sources: [], text: "" };
   }
 }
 
@@ -463,6 +511,7 @@ exports.handler = async (event) => {
     let webEvidenceText = "";
     let webSources = [];
     let webSearchStatus = "ok";
+    let webSourceOrigin = "none";
     const webPromise = (async () => {
       try {
         const searchPromptText = webQuery
@@ -494,11 +543,23 @@ exports.handler = async (event) => {
               .map((c) => ({ title: c.web.title || c.web.uri, url: c.web.uri }))
           );
           webSearchStatus = webSources.length > 0 ? "ok" : "empty";
+          if (webSources.length > 0) webSourceOrigin = "gemini_search";
         } else {
           webSearchStatus = "http_" + searchRes.status;
         }
       } catch (e) {
         webSearchStatus = e && e.name === "AbortError" ? "timeout" : "error";
+      }
+      if (webSources.length === 0) {
+        const wikiQ = academicQuery || webQuery;
+        if (wikiQ) {
+          const wiki = await fetchWikipediaFallback(wikiQ, 2600);
+          if (wiki.sources.length > 0) {
+            webSources = wiki.sources;
+            webEvidenceText = wiki.text;
+            webSourceOrigin = "wikipedia_fallback";
+          }
+        }
       }
     })();
 
@@ -682,7 +743,7 @@ ${domainInstruction}
         searchModel,
         summaryModel,
         academicQuery,
-        searchDebug: { plannerOk: Boolean(plan.plannerOk), academicQuery: academicQuery || "", webSearchStatus },
+        searchDebug: { plannerOk: Boolean(plan.plannerOk), academicQuery: academicQuery || "", webSearchStatus, webSourceOrigin },
         totalCount: cases.length,
         evidenceProfile,
         matchedCases,
