@@ -783,7 +783,7 @@
       });
     }
 
-    function renderDossier(idea, matched, dataObj, modeLabel, totalCount, webSources, evidenceProfile, domain, paperSources) {
+    function renderDossier(idea, matched, dataObj, modeLabel, totalCount, webSources, evidenceProfile, domain, paperSources, searchDebug) {
       const findings = dataObj.findings || [];
       const assumptions = dataObj.assumptions || [];
       const killCriteria = dataObj.killCriteria || [];
@@ -832,7 +832,10 @@
       ].join("\n");
 
       const pCnt = (paperSources || []).length;
-      statusText.textContent = `색인 ${totalCount}건 · 내부 ${matched.length}건 · 학술 논문 ${pCnt}건 · 웹 출처 ${webSources.length}건 · ${modeLabel}`;
+      const dbgHint = (pCnt === 0 && webSources.length === 0 && searchDebug)
+        ? ` · (플래너:${searchDebug.plannerOk ? "ok" : "timeout"} / 웹:${searchDebug.webSearchStatus || "-"})`
+        : "";
+      statusText.textContent = `색인 ${totalCount}건 · 내부 ${matched.length}건 · 학술 논문 ${pCnt}건 · 웹 출처 ${webSources.length}건 · ${modeLabel}${dbgHint}`;
       statusMeta.textContent = matched.length > 0 ? matched.map((m) => `[${m.id}]`).join(" ") : (domain === "policy" ? "POLICY_MODE" : domain === "general" ? "GENERAL_MODE" : "NO_MATCH");
       statusLine.classList.add("visible");
 
@@ -1136,7 +1139,8 @@
             ws,
             data.evidenceProfile || null,
             dom,
-            ps
+            ps,
+            data.searchDebug || null
           );
         } else {
           const matched = dom === "product" ? (data.matchedCases || findRelevantCases(idea, 6)) : [];
